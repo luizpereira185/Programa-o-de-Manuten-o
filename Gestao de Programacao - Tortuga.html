@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPCM | Gestão de Backlog e HH</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<style>
+:root{--navy:#203764;--navy2:#142746;--yellow:#f2c811;--bg:#f4f6fa;--card:#fff;--text:#202a3b;--muted:#6d7788;--line:#e4e8ef;--green:#18865b;--red:#c63d42;--orange:#d78a12;--blue:#4775c5;--wk:#203764;--wk2:#cfdcf3}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;font-weight:600}.primary{background:var(--navy);color:#fff}.accent{background:var(--yellow);color:#1d2637}.light{background:#edf1f7;color:var(--navy)}.danger{background:#fdebec;color:var(--red)}.shell{display:flex;min-height:100vh}.sidebar{width:245px;background:var(--navy2);color:#fff;padding:24px 15px;flex-shrink:0}.brand{font-weight:800;font-size:20px;letter-spacing:.4px;padding:4px 12px 6px}.brand small{display:block;font-size:11px;letter-spacing:1.5px;color:#c7d2e4;margin-top:5px}.nav-label{font-size:10px;color:#9fb0cb;letter-spacing:1.4px;padding:25px 12px 9px}.nav-btn{width:100%;text-align:left;color:#dbe4f3;background:transparent;padding:12px;border-radius:8px;margin:2px 0}.nav-btn.active,.nav-btn:hover{background:#2a4269;color:#fff}.nav-btn.active{box-shadow:inset 3px 0 var(--yellow)}main{flex:1;min-width:0;padding:28px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:24px;flex-wrap:wrap}.eyebrow{font-size:11px;color:var(--muted);letter-spacing:1.5px;font-weight:700}.topbar h1{font-size:25px;margin:5px 0 0}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.panel{display:none}.panel.active{display:block}.grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.two{grid-template-columns:1.15fr .85fr}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0;box-shadow:0 2px 7px #1d2a4006}.kpi-label{font-size:12px;color:var(--muted);font-weight:600}.kpi-value{font-size:29px;font-weight:800;margin:10px 0 4px;color:var(--navy)}.kpi-foot{font-size:11px;color:var(--muted)}.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px;flex-wrap:wrap}.card h2{font-size:15px;margin:0}.card p.sub{font-size:12px;color:var(--muted);margin:6px 0 0}.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:11px;font-weight:700;color:var(--muted)}input,select{width:100%;border:1px solid #d9dfe9;background:#fff;padding:10px 11px;border-radius:8px;color:var(--text);min-width:0}input:focus,select:focus{outline:2px solid #d6e1f4;border-color:var(--blue)}.form-actions{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.toolbar input,.toolbar select{width:auto;min-width:145px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:collapse;min-width:780px;font-size:12px}th{background:#f0f3f8;color:#4e5a6c;text-align:left;font-size:10px;letter-spacing:.5px;text-transform:uppercase;padding:12px 10px;white-space:nowrap}td{padding:11px 10px;border-top:1px solid #edf0f5;vertical-align:middle}tbody tr:hover{background:#fafbfd}.pill{display:inline-flex;padding:5px 8px;border-radius:99px;font-size:10px;font-weight:800;white-space:nowrap}.p-corretiva{background:#fde9e9;color:#b52e36}.p-preventiva{background:#e5f5ec;color:#137448}.p-preditiva{background:#e7efff;color:#315fae}.p-backlog{background:#fff1d9;color:#96610b}.p-done{background:#e4f5ec;color:#147447}.p-progress{background:#e8efff;color:#315fae}.p-cancel{background:#eef0f3;color:#667080}.p-res{background:#e0e8f7;color:#203764;margin:1px 2px 1px 0}.priority{font-weight:800;color:#b83b36}.empty{text-align:center;color:var(--muted);padding:30px!important}.muted{color:var(--muted)}.small{font-size:11px}.chart{height:260px;display:flex;align-items:end;gap:5px;padding:18px 5px 24px;border-bottom:1px solid var(--line);overflow-x:auto}.bar-group{height:100%;min-width:24px;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:6px}.bar{width:min(25px,75%);min-height:2px;background:var(--navy);border-radius:5px 5px 0 0;position:relative}.bar.selected{background:var(--yellow)}.bar-label{font-size:9px;color:var(--muted);white-space:nowrap}.bar-val{font-size:9px;color:var(--muted)}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.progress-track{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden}.progress-fill{height:100%;background:var(--green);border-radius:20px}.notice{padding:12px 14px;border-radius:9px;background:#fff7dc;border:1px solid #f5e6a6;color:#755c08;font-size:12px;margin-bottom:15px}.week-row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.week-row .field{min-width:135px}.footer-note{font-size:11px;color:var(--muted);margin-top:12px}.hidden{display:none!important}.nowrap{white-space:nowrap}
+.checks{display:flex;gap:10px;flex-wrap:wrap;align-items:center;min-height:40px}.chk{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--text);background:#f4f6fa;border:1px solid #d9dfe9;border-radius:8px;padding:8px 10px;cursor:pointer}.chk input{width:auto;padding:0;margin:0}
+.wk-table{min-width:900px;border-collapse:collapse}.wk-table th{text-align:center;text-transform:none;letter-spacing:0}.wk-table th.wk-blank{background:var(--wk);border:0}.wk-table th.wk-date{background:var(--wk);color:#fff;font-size:13px;font-weight:800;padding:9px 6px;border-left:1px solid #fff}.wk-table th.wk-h{background:#fff;color:#222;font-size:11px;font-weight:800;text-align:left;padding:10px;border-bottom:2px solid #e3d0da;text-transform:uppercase}.wk-table th.wk-day{background:#fff;color:#222;font-size:12px;font-weight:800;text-align:center;border-bottom:2px solid #e3d0da}.wk-table td{border:1px solid #f1e3ea;padding:8px 8px;min-width:62px}.wk-table td.wk-on{background:var(--wk2);text-align:center;font-weight:700;color:#222}.wk-table td.wk-warn{background:#f3a3a8;text-align:center;font-weight:800;color:#6b1017}.wk-table td.wk-text{min-width:0;font-size:11.5px}.wk-table tbody tr:hover{background:inherit}.wk-section{margin-top:16px}
+.map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:12px}.wk-card{border:1px solid var(--line);border-left:4px solid #c3cad6;border-radius:10px;padding:12px;background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:7px}.wk-card:hover{box-shadow:0 4px 14px #1d2a4018}.wk-card.done{border-left-color:var(--green)}.wk-card.prog{border-left-color:var(--blue)}.wk-card.now{outline:2px solid var(--yellow)}.wk-top{display:flex;justify-content:space-between;align-items:center;gap:6px}.wk-n{font-size:15px;color:var(--navy)}.wk-rng{font-size:11px;color:var(--muted)}.wk-big{font-size:22px;font-weight:800;color:var(--navy)}.wk-meta{font-size:10.5px;color:var(--muted);font-weight:500}
+.yr-wrap{max-height:72vh}.yr-table{min-width:0;width:max-content;border-collapse:separate;border-spacing:0;font-size:11px}.yr-table th,.yr-table td{border-bottom:1px solid #edf0f5;padding:6px 7px;white-space:nowrap}.yr-table thead th{position:sticky;z-index:3;background:#f0f3f8;text-align:center;height:28px}.yr-table thead tr:nth-child(1) th{top:0}.yr-table thead tr:nth-child(2) th{top:28px}.yr-table th.yr-lbl{text-align:left;left:0;z-index:7;color:var(--navy)}.yr-table th.yr-tot{font-weight:800;color:var(--navy);font-size:11px}.yr-table th.yr-w{cursor:pointer;min-width:46px}.yr-table th small{display:block;font-weight:500;font-size:9px;color:#6d7788;text-transform:none;letter-spacing:0}.yr-table .c1{position:sticky;left:0;background:#fff;z-index:2;min-width:64px;max-width:64px}.yr-table .c2{position:sticky;left:64px;background:#fff;z-index:2;min-width:56px;max-width:56px;border-right:1px solid var(--line)}.yr-table thead .c1,.yr-table thead .c2{z-index:6;background:#f0f3f8}.yr-table td.tx{max-width:300px;overflow:hidden;text-overflow:ellipsis}.yr-table td.yr-c{text-align:center;font-size:10px;font-weight:700;min-width:46px;padding:6px 3px}.yr-table td.cur{background:#fff6cc}.yr-table thead th.cur{background:#f2c811;color:#1d2637}.yr-table td.yr-on{background:var(--wk);color:#fff}.yr-table td.yr-od{background:#c63d42;color:#fff}.yr-table tbody tr:hover td.c1,.yr-table tbody tr:hover td.c2{background:#fafbfd}
+.span2{grid-column:span 2}.order-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.order-filters select{width:auto}.chips{display:flex;gap:6px;flex-wrap:wrap}.chipbtn{padding:5px 10px;border-radius:99px;background:#edf1f7;color:var(--navy);font-size:11px}.chipbtn.on{background:var(--navy);color:#fff}.order-results{border:1px solid #d9dfe9;border-radius:8px;max-height:260px;overflow:auto;background:#fff}.ord-item{padding:8px 10px;border-bottom:1px solid #edf0f5;cursor:pointer;font-size:12px}.ord-item:last-child{border-bottom:0}.ord-item:hover,.ord-item.act{background:#eaf1fc}.ord-item .l1{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.ord-item .l2{margin-top:3px}.ord-item .l3{color:var(--muted);font-size:11px;margin-top:2px}.ord-item mark,.order-sel mark{background:#fff0a6;padding:0;border-radius:2px}.order-sel{border:1px solid var(--blue);background:#f3f7fd;border-radius:8px;padding:10px;font-size:12px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+textarea{width:100%;border:1px solid #d9dfe9;background:#fff;padding:10px 11px;border-radius:8px;color:var(--text);font:inherit;min-width:0;resize:vertical}.tech-box{border:1px solid #d9dfe9;border-radius:8px;max-height:260px;overflow:auto;padding:8px 10px;background:#fff}.tgrp{margin-bottom:10px}.tgrp:last-child{margin-bottom:0}.tgrp-t{font-size:11px;font-weight:800;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:8px}.tech-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.tech-tools input,.tech-tools select{width:auto;min-width:170px}
+.modal{position:fixed;inset:0;background:#101828b3;display:none;align-items:flex-start;justify-content:center;padding:24px;overflow:auto;z-index:50}.modal.open{display:flex}.modal-box{background:#fff;border-radius:14px;width:min(980px,100%);padding:20px;box-shadow:0 20px 60px #0004}.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}.modal-head h2{margin:0;font-size:17px}.mail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.mail-grid .full{grid-column:1/-1}.mail-preview{border:1px solid var(--line);border-radius:10px;padding:18px;background:#fff;max-height:520px;overflow:auto;font-family:Calibri,Segoe UI,Arial,sans-serif;font-size:14px;color:#000}.mail-preview img{max-width:100%;height:auto}.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.final-badge{margin-left:8px;vertical-align:middle}
+@media(max-width:1050px){.sidebar{width:205px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:700px){.shell{display:block}.sidebar{width:100%;padding:12px;display:flex;gap:6px;overflow-x:auto;align-items:center}.brand{min-width:130px;font-size:15px}.brand small,.nav-label{display:none}.nav-btn{width:auto;white-space:nowrap;padding:10px}.nav-btn.active{box-shadow:inset 0 -3px var(--yellow)}main{padding:16px}.topbar h1{font-size:21px}.kpis,.three{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:1fr 1fr}.card{padding:14px}}
+.yr-table th.yr-m{cursor:pointer;min-width:66px}.yr-table td.yr-m{min-width:66px}.yr-table th.yr-m:hover,.yr-table th.yr-w:hover{text-decoration:underline}
+.yr-table td.yr-pend{background:#e8890c;color:#fff}.yr-table td.yr-ok{background:#18865b;color:#fff}.yr-table td.yr-prog{background:#cfdcf3;color:#203764;box-shadow:inset 0 0 0 2px #4775c5}.yr-table td.yr-moved{background:#eef0f3;color:#98a1b0}.yr-table td.clk{cursor:pointer}.yr-table td.clk:hover{filter:brightness(1.12)}
+#cellMenu{position:fixed;z-index:80;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #0003;padding:8px;display:none;min-width:230px}#cellMenu .cm-t{font-size:11px;color:var(--muted);padding:4px 6px 8px;max-width:260px}#cellMenu button{display:block;width:100%;text-align:left;margin:2px 0;padding:8px 10px}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand">PPCM <small>Manutenção DSM Tortuga</small></div>
+  <div class="nav-label">GESTÃO DA MANUTENÇÃO</div>
+  <button class="nav-btn active" data-page="dashboard">▦ &nbsp; Dashboard</button>
+  <button class="nav-btn" data-page="backlog">▤ &nbsp; Backlog de ordens</button>
+  <button class="nav-btn" data-page="tecnicos">♙ &nbsp; Técnicos</button>
+  <button class="nav-btn" data-page="programacao">▦ &nbsp; Programação semanal</button>
+  <button class="nav-btn" data-page="mapa">▥ &nbsp; Mapa anual de planos</button>
+  <button class="nav-btn" data-page="anual">▤ &nbsp; Visão anual</button>
+  <button class="nav-btn" data-page="aderencia">↗ &nbsp; Aderência semanal</button>
+</aside>
+<main>
+<header class="topbar">
+ <div><div class="eyebrow">PLANEJAMENTO, PROGRAMAÇÃO E CONTROLE</div><h1 id="pageTitle">Dashboard de Programação</h1></div>
+ <div class="top-actions"><span class="small muted" id="currentDate"></span><button class="accent" id="topEmailBtn">✉ Enviar e-mail</button><button class="light" id="exportBtn">Exportar dados</button></div>
+</header>
+
+<section id="dashboard" class="panel active">
+ <div class="grid kpis">
+  <div class="card"><div class="kpi-label">Ordens no backlog</div><div class="kpi-value" id="kBacklog">0</div><div class="kpi-foot">Ordens importadas ainda não programadas</div></div>
+  <div class="card"><div class="kpi-label">HH disponível na semana</div><div class="kpi-value" id="kAvailable">0</div><div class="kpi-foot">Capacidade dos técnicos cadastrados</div></div>
+  <div class="card"><div class="kpi-label">HH programado na semana</div><div class="kpi-value" id="kPlanned">0</div><div class="kpi-foot">HH reservado nas atividades</div></div>
+  <div class="card"><div class="kpi-label">Aderência da semana</div><div class="kpi-value" id="kAdherence">0%</div><div class="kpi-foot">Atividades concluídas / programadas</div></div>
+ </div>
+ <div class="grid two">
+  <div class="card"><div class="card-head"><div><h2>HH disponível x programado</h2><p class="sub" id="dashWeekLabel">Semana selecionada</p></div><div class="week-row"><div class="field"><label>Ano</label><select id="dashYear"></select></div><div class="field"><label>Semana</label><select id="dashWeek"></select></div></div></div>
+   <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:160px"><div class="kpi-label">HH disponível</div><div style="font-size:24px;font-weight:800" id="dashAvailText">0</div><div class="progress-track"><div class="progress-fill" id="availFill" style="width:0%"></div></div></div><div style="flex:1;min-width:160px"><div class="kpi-label">HH programado</div><div style="font-size:24px;font-weight:800" id="dashPlannedText">0</div><div class="progress-track"><div class="progress-fill" id="plannedFill" style="width:0%;background:var(--yellow)"></div></div></div></div>
+   <p class="footer-note" id="capacityNote">Cadastre técnicos para calcular a capacidade.</p>
+  </div>
+  <div class="card"><div class="card-head"><div><h2>Backlog por tipo de ordem</h2><p class="sub">Ordens que ainda não foram programadas</p></div></div><div id="typeSummary"></div></div>
+ </div>
+ <div class="card" style="margin-top:16px"><div class="card-head"><div><h2>Próximas atividades programadas</h2><p class="sub">Visão rápida da programação da semana selecionada</p></div><button class="light" data-go="programacao">Abrir programação</button></div><div class="table-wrap"><table><thead><tr><th>Dia</th><th>Ordem</th><th>Tipo</th><th>Atividade</th><th>Técnico</th><th>Recursos</th><th>HH</th><th>Status</th></tr></thead><tbody id="dashAssignments"></tbody></table></div></div>
+</section>
+
+<section id="backlog" class="panel">
+ <div class="notice">Importe o Excel fornecido pela equipe. A planilha não fica embutida no HTML; você pode carregar uma nova versão quando precisar atualizar o backlog.</div>
+ <div class="card">
+  <div class="card-head"><div><h2>Importar backlog do Excel</h2><p class="sub">Colunas esperadas: Ordem, Tipo de Ordem, Prioridade, Texto breve, Local de Inst., Duração normal e Número.</p></div></div>
+  <div class="toolbar"><input type="file" id="excelFile" accept=".xlsx,.xls,.csv"><button class="primary" id="importBtn">Importar planilha</button><button class="light" id="templateBtn">Baixar modelo CSV</button><button class="light" id="clearBacklogBtn">Limpar backlog</button></div>
+  <div id="importMessage" class="small muted"></div>
+ </div>
+ <div class="grid kpis" style="margin-top:16px">
+  <div class="card"><div class="kpi-label">Total de ordens</div><div class="kpi-value" id="bTotal">0</div></div>
+  <div class="card"><div class="kpi-label">Corretivas ZM01</div><div class="kpi-value" id="bCorrective">0</div></div>
+  <div class="card"><div class="kpi-label">Preventivas ZM03</div><div class="kpi-value" id="bPreventive">0</div></div>
+  <div class="card"><div class="kpi-label">Preditivas ZM04</div><div class="kpi-value" id="bPredictive">0</div></div>
+ </div>
+ <div class="card"><div class="card-head"><div><h2>Ordens em backlog</h2><p class="sub">Ordenadas por criticidade: prioridade 0, 1, 2, 3 e 4.</p></div></div>
+  <div class="toolbar"><input id="backlogSearch" placeholder="Buscar ordem, texto ou local"><select id="typeFilter"><option value="">Todos os tipos</option><option value="ZM01">ZM01 · Corretiva</option><option value="ZM03">ZM03 · Preventiva</option><option value="ZM04">ZM04 · Preditiva</option></select><select id="priorityFilter"><option value="">Todas as prioridades</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+  <div class="table-wrap"><table><thead><tr><th>Ordem</th><th>Tipo</th><th>Prioridade</th><th>Texto breve</th><th>Local de instalação</th><th>Duração</th><th>Nº pessoas</th><th>HH total</th><th>Ação</th></tr></thead><tbody id="backlogRows"></tbody></table></div>
+ </div>
+</section>
+
+<section id="tecnicos" class="panel">
+ <div class="card"><div class="card-head"><div><h2>Jornada e capacidade</h2><p class="sub">Vale para toda a equipe, de segunda a sexta. Só parte do tempo é programável; o resultado vira o HH semanal de cada técnico.</p></div></div>
+  <div class="form-grid">
+   <div class="field"><label>Início</label><input id="jStart" type="time"></div>
+   <div class="field"><label>Fim</label><input id="jEnd" type="time"></div>
+   <div class="field"><label>Pausa / refeição (h por dia)</label><input id="jPause" type="number" min="0" step="0.25"></div>
+   <div class="field"><label>% programável</label><input id="jPct" type="number" min="1" max="100" step="1"></div>
+   <div class="form-actions"><button class="primary" id="jSaveBtn" type="button">Salvar e aplicar a todos</button></div>
+  </div>
+  <p class="footer-note" id="jInfo"></p>
+ </div>
+ <div class="card" style="margin-top:16px"><div class="card-head"><div><h2>Cadastro de técnicos</h2><p class="sub">Cadastre um técnico por vez. O HH semanal vem da jornada acima.</p></div></div>
+  <form id="techForm" class="form-grid">
+   <div class="field"><label>Nome do técnico *</label><input id="techName" required placeholder="Nome completo"></div>
+   <div class="field"><label>Grupo / turno</label><input id="techGroup" list="techGroupList" placeholder="Ex.: 1 TURNO P.B"><datalist id="techGroupList"></datalist></div>
+   <div class="field"><label>Função *</label><input id="techRole" required placeholder="Ex.: Eletromecânico"></div>
+   <div class="field"><label>HH programável por semana *</label><input id="techHours" type="number" min="0" step="0.1" required></div>
+   <div class="form-actions"><button class="primary" type="submit">Cadastrar técnico</button></div>
+  </form>
+ </div>
+ <div class="card" style="margin-top:16px"><div class="card-head"><div><h2>Importar equipe</h2><p class="sub">Cole a lista copiada do Excel (Grupo, Nome e Função separados por tab) ou carregue a equipe padrão. Nomes já cadastrados são ignorados.</p></div></div>
+  <textarea id="rosterText" rows="5" placeholder="1 TURNO P.A&#9;ALMIR CRUZ&#9;ELETROMECANICO"></textarea>
+  <div class="toolbar" style="margin:10px 0 0"><button class="primary" id="rosterImportBtn" type="button">Importar lista colada</button><button class="light" id="rosterDefaultBtn" type="button">Carregar equipe padrão (57 técnicos)</button></div>
+  <div class="small muted" id="rosterMsg" style="margin-top:8px"></div>
+ </div>
+ <div class="card" style="margin-top:16px"><div class="card-head"><div><h2>Equipe cadastrada</h2><p class="sub">Capacidade somada para o cálculo do HH semanal.</p></div></div>
+  <div class="toolbar"><input id="tbSearch" placeholder="Buscar técnico, função ou grupo"><select id="tbGroup"></select></div>
+  <div class="table-wrap"><table><thead><tr><th>Técnico</th><th>Grupo</th><th>Função</th><th>HH semanal</th><th>HH programado na semana</th><th>HH restante</th><th>Ação</th></tr></thead><tbody id="techRows"></tbody></table></div>
+  <div class="footer-note" id="techNote"></div>
+ </div>
+</section>
+
+<section id="programacao" class="panel">
+ <div class="card"><div class="card-head"><div><h2>Programação semanal</h2><p class="sub">Selecione uma ordem do backlog, associe o técnico, os recursos (PTA, Tesourinha, Bombeiro) e defina o dia de execução.</p></div></div>
+  <div class="week-row" style="margin-bottom:16px"><div class="field"><label>Ano</label><select id="progYear"></select></div><div class="field"><label>Semana</label><select id="progWeek"></select></div><div class="field"><label>Início da semana</label><input id="weekStartDisplay" readonly></div><div class="field"><label>Fim da semana</label><input id="weekEndDisplay" readonly></div></div>
+  <form id="assignForm" class="form-grid">
+   <div class="field span2"><label>Ordem do backlog *</label>
+    <input type="hidden" id="assignOrder">
+    <div id="orderPicker">
+     <input id="orderSearch" placeholder="Buscar por nº da ordem, texto, local ou tipo (ex.: filtro silo 701)" autocomplete="off">
+     <div class="order-filters"><div class="chips" id="orderTypeChips"><button type="button" class="chipbtn on" data-t="">Todos</button><button type="button" class="chipbtn" data-t="ZM01">ZM01 Corretiva</button><button type="button" class="chipbtn" data-t="ZM03">ZM03 Preventiva</button><button type="button" class="chipbtn" data-t="ZM04">ZM04 Preditiva</button></div><select id="orderPrio" aria-label="Prioridade"><option value="">Qualquer prioridade</option><option value="0">Prioridade 0</option><option value="1">Prioridade 1</option><option value="2">Prioridade 2</option><option value="3">Prioridade 3</option><option value="4">Prioridade 4</option></select></div>
+     <div class="order-results" id="orderResults"></div>
+     <div class="small muted" id="orderCount"></div>
+    </div>
+    <div class="order-sel hidden" id="orderSelected"></div>
+   </div>
+   <div class="field span2"><label>Técnicos responsáveis * (um ou mais)</label>
+    <div class="tech-tools"><input id="techSearch" placeholder="Buscar técnico ou função" autocomplete="off"><select id="techGroupFilter" aria-label="Grupo"></select><span class="small muted" id="techSelCount"></span></div>
+    <div class="tech-box" id="assignTechs"></div><div class="small muted" id="hhHint"></div></div>
+   <div class="field"><label>Data de execução *</label><input id="assignDate" type="date" required></div>
+   <div class="field"><label>HH total da atividade *</label><input id="assignHH" type="number" min="0.1" step="0.1" required></div>
+   <div class="field"><label>Recursos (opcional)</label><div class="checks" id="assignResources"></div></div>
+   <div class="field"><label>Categoria</label><select id="assignCat"><option value="">Sem categoria</option><option>SHE</option><option>QUA</option><option>SOB</option></select></div>
+   <div class="field"><label>Observação</label><input id="assignNote" placeholder="Opcional"></div>
+   <div class="form-actions"><button class="primary" type="submit">Adicionar à programação</button></div>
+  </form>
+  <p class="footer-note">O HH sugerido é calculado pela duração × número de pessoas. Você pode ajustar o HH programado conforme o planejamento. Com mais de um técnico, o HH total é dividido igualmente entre eles no cálculo de capacidade de cada um. Se um recurso já estiver reservado no mesmo dia, o sistema avisa antes de confirmar.</p>
+ </div>
+ <div class="grid kpis" style="margin-top:16px">
+  <div class="card"><div class="kpi-label">HH disponível</div><div class="kpi-value" id="pAvailable">0</div></div>
+  <div class="card"><div class="kpi-label">HH programado</div><div class="kpi-value" id="pPlanned">0</div></div>
+  <div class="card"><div class="kpi-label">HH restante</div><div class="kpi-value" id="pRemaining">0</div></div>
+  <div class="card"><div class="kpi-label">Atividades na semana</div><div class="kpi-value" id="pActivities">0</div></div>
+ </div>
+
+ <div class="card"><div class="card-head"><div><h2>Visão semanal da programação</h2><p class="sub" id="wkGridSub">Atividades distribuídas pelos dias da semana</p></div><div class="week-row"><div class="field"><label>Filtrar técnico</label><select id="wkTechFilter"><option value="">Todos os técnicos</option></select></div></div></div>
+  <div class="table-wrap"><table class="wk-table" id="wkGridTable"></table></div>
+ </div>
+
+ <div class="card wk-section"><div class="card-head"><div><h2>Visão dos recursos</h2><p class="sub">Ocupação semanal de PTA, Tesourinha e Bombeiro. Células em vermelho indicam o mesmo recurso em mais de uma atividade no dia.</p></div><div class="week-row"><div class="field"><label>Filtrar recurso</label><select id="wkResFilter"></select></div></div></div>
+  <div class="table-wrap" style="margin-bottom:14px"><table class="wk-table" id="resSummaryTable"></table></div>
+  <div class="table-wrap"><table class="wk-table" id="resGridTable"></table></div>
+ </div>
+
+ <div class="card wk-section"><div class="card-head"><div><h2>Atividades da semana</h2><p class="sub">Atualize o status conforme a execução. <span class="pill p-done hidden final-badge" id="finalBadge"></span></p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="openEmailBtn">✉ Enviar e-mail</button><button class="light" id="exportTechMirrorBtn">⇩ Espelho por técnico</button><button class="accent" id="exportScheduleBtn">⇩ Exportar programação para Excel</button></div></div><div class="table-wrap"><table><thead><tr><th>Data</th><th>Ordem</th><th>Tipo</th><th>Atividade</th><th>Local</th><th>Técnico</th><th>Recursos</th><th>HH</th><th>Status</th><th>Ação</th></tr></thead><tbody id="assignmentRows"></tbody></table></div></div>
+</section>
+
+<section id="mapa" class="panel">
+ <div class="card"><div class="card-head"><div><h2>Mapa anual · planos preventivos</h2><p class="sub">Cada item com o ciclo (lido do texto do item no SAP), a última ordem e as execuções previstas no ano. Planos sem data de última execução são distribuídos pelos meses para equilibrar a carga; ajuste o mês de início na coluna "Início (distrib.)" — vale para todos os itens do mesmo plano. Na visão por mês, as colunas JAN a DEZ mostram as execuções de cada mês; a linha de totais fica mais escura nos meses mais carregados, para ajudar a distribuir os planos. Clique no cabeçalho de um mês (ou semana) para abrir a programação.</p></div><div class="week-row"><div class="field"><label>Ano</label><select id="mapYear"></select></div><div class="field"><label>Visão</label><select id="mapView"><option value="mes">Por mês</option><option value="semana">Por semana</option></select></div><button class="light" id="mapExportBtn">⇩ Exportar mapa (Excel)</button></div></div>
+  <div class="toolbar"><b class="small" style="min-width:170px;color:var(--navy)">1. Planos (IP18)</b><input type="file" id="mapFile" accept=".xlsx,.xls,.csv"><button class="primary" id="mapImportBtn">Atualizar planos</button></div><div class="toolbar"><b class="small" style="min-width:170px;color:var(--navy)">2. HH das ordens (IW38)</b><input type="file" id="iw38File" accept=".xlsx,.xls,.csv" multiple><button class="primary" id="iw38ImportBtn">Atualizar HH</button><span style="flex:1"></span><button class="accent" id="mapDistBtn">⟳ Redistribuir meses</button><button class="light" id="mapClearBtn">Limpar planos</button></div>
+  <div id="mapMsg" class="small muted">1) IP18: lista de itens (Plano manut., Item manut., Texto item man., Estratégia…). 2) IW38: Item manut., Duração normal e Número para o HH (HH = duração × nº de pessoas da última ordem do item). O ciclo é lido do texto do item (ex.: 4M-PREV…, …-1A, …-15D). Planos sem data de última execução são distribuídos automaticamente pelos meses do ano selecionado, equilibrando a carga. Opcional: IW38 (Ordem, Item, Plano, Data-base fim) para usar as datas reais.</div>
+  <div class="legend"><span><i class="dot" style="background:var(--wk)"></i>Execução prevista</span><span><i class="dot" style="background:#c63d42"></i>Vencida (OVERDUE), na semana em que venceu</span><span><i class="dot" style="background:#f2c811"></i>Semana atual</span><span><i class="dot" style="background:#18865b"></i>OK = realizado (↩ fora do mês previsto)</span><span><i class="dot" style="background:#4775c5"></i>PROG = programado</span><span><i class="dot" style="background:#e8890c"></i>PEND = não realizado, passou para o mês atual</span><span><i class="dot" style="background:#c3cad6"></i>↪ = saiu deste mês</span><span>×n = mais de uma execução no período · clique numa célula para programar ou marcar como realizado</span><span><b style="color:var(--orange)">*</b> ciclo assumido (PM_ANO sem código = 1A) ou herdado de outro item do mesmo plano</span></div>
+ </div>
+ <div class="grid kpis" style="margin-top:16px">
+  <div class="card"><div class="kpi-label">Planos / itens</div><div class="kpi-value" id="mapAct">0</div></div>
+  <div class="card"><div class="kpi-label">OVERDUE / PENDENTES</div><div class="kpi-value" id="mapHH" style="color:var(--red)">0</div></div>
+  <div class="card"><div class="kpi-label">Vencem em até 30 dias</div><div class="kpi-value" id="mapFin">0</div></div>
+  <div class="card"><div class="kpi-label">NÃO RODA (sem execução)</div><div class="kpi-value" id="mapAdh">0</div></div>
+ </div>
+ <div class="card" style="margin-bottom:16px"><div class="card-head"><div><h2>Balanceamento de HH por mês</h2><p class="sub" id="hhSub">HH previsto por mês (Duração normal × Número da última ordem de cada item), separado pela condição do equipamento.</p></div><div class="legend" style="margin:0"><span><i class="dot" style="background:#203764"></i>Rodando</span><span><i class="dot" style="background:#e8890c"></i>Parado</span><span><i class="dot" style="background:#c3cad6"></i>Não definido</span></div></div>
+  <div style="display:flex;gap:22px;flex-wrap:wrap;align-items:center"><div id="hhChart" style="flex:1;min-width:420px"></div><div id="hhSummary" style="width:230px;font-size:12px"></div></div></div>
+ <div class="card">
+  <div class="toolbar"><input id="mapSearch" placeholder="Buscar plano, item, texto, local ou ordem"><select id="mapStrat"></select><select id="mapCycle"></select><select id="mapCenter"></select><select id="mapStatus"><option value="">Todos os status</option><option>OVERDUE</option><option>PENDENTE</option><option>EM DIA</option><option>DISTRIBUÍDO</option><option>NÃO RODA</option><option>SEM CICLO</option><option>POR CONTADOR</option></select></div>
+  <div class="table-wrap yr-wrap"><table class="yr-table" id="mapTable"></table></div>
+  <div class="footer-note" id="mapNote"></div>
+  <p class="footer-note">Próxima execução = última execução + dias da estratégia. A última execução vem da IW38 (maior Data-base fim até hoje por plano e item) ou da coluna "Ultima execução" da planilha de planos, valendo a mais recente. Depois de uma execução vencida, as repetições seguintes são projetadas a partir de hoje.</p>
+ </div>
+</section>
+
+<section id="anual" class="panel">
+ <div class="card"><div class="card-head"><div><h2>Visão anual da programação</h2><p class="sub">Resumo de cada semana do ano: atividades programadas, HH, aderência e recursos usados. Clique em uma semana para abrir a programação dela.</p></div><div class="week-row"><div class="field"><label>Ano</label><select id="annYear"></select></div><button class="light" id="annExportBtn">⇩ Exportar visão anual (Excel)</button></div></div>
+  <div class="legend"><span><i class="dot" style="background:var(--green)"></i>Finalizada (e-mail gerado)</span><span><i class="dot" style="background:var(--blue)"></i>Programada</span><span><i class="dot" style="background:#c3cad6"></i>Vazia</span><span><i class="dot" style="background:var(--yellow)"></i>Semana atual</span></div>
+ </div>
+ <div class="grid kpis" style="margin-top:16px">
+  <div class="card"><div class="kpi-label">Atividades no ano</div><div class="kpi-value" id="annAct">0</div></div>
+  <div class="card"><div class="kpi-label">HH programado no ano</div><div class="kpi-value" id="annHH">0</div></div>
+  <div class="card"><div class="kpi-label">Semanas finalizadas</div><div class="kpi-value" id="annFin">0</div></div>
+  <div class="card"><div class="kpi-label">Aderência média</div><div class="kpi-value" id="annAdh">0%</div></div>
+ </div>
+ <div class="card"><div class="map-grid" id="annGrid"></div></div>
+</section>
+
+<section id="aderencia" class="panel">
+ <div class="card"><div class="card-head"><div><h2>Aderência semanal</h2><p class="sub">Consulte o resultado de uma semana ou compare todas as semanas do ano.</p></div></div>
+  <div class="week-row"><div class="field"><label>Ano</label><select id="adhYear"></select></div><div class="field"><label>Semana</label><select id="adhWeek"></select></div><div class="field"><label>Indicador</label><select id="adhMetric"><option value="activities">Aderência por atividades</option><option value="hh">Aderência por HH</option></select></div></div>
+ </div>
+ <div class="grid kpis" style="margin-top:16px">
+  <div class="card"><div class="kpi-label">Atividades programadas</div><div class="kpi-value" id="aPlanned">0</div></div>
+  <div class="card"><div class="kpi-label">Atividades concluídas</div><div class="kpi-value" id="aDone">0</div></div>
+  <div class="card"><div class="kpi-label">Aderência semanal</div><div class="kpi-value" id="aRate">0%</div></div>
+  <div class="card"><div class="kpi-label">HH concluído</div><div class="kpi-value" id="aHH">0</div></div>
+ </div>
+ <div class="card"><div class="card-head"><div><h2>Histórico geral de aderência</h2><p class="sub" id="adhChartTitle">Semanas do ano selecionado</p></div><span class="pill p-progress" id="yearBadge">2026</span></div><div id="adherenceChart" class="chart"></div><div class="legend"><span><i class="dot" style="background:var(--navy)"></i>Aderência semanal</span><span><i class="dot" style="background:var(--yellow)"></i>Semana selecionada</span></div></div>
+ <div class="card" style="margin-top:16px"><div class="card-head"><div><h2>Detalhamento da semana</h2><p class="sub">Marque as atividades concluídas para atualizar a aderência.</p></div></div><div class="table-wrap"><table><thead><tr><th>Data</th><th>Ordem</th><th>Atividade</th><th>Técnico</th><th>HH</th><th>Status da execução</th></tr></thead><tbody id="adherenceRows"></tbody></table></div></div>
+</section>
+</main>
+</div>
+<div id="cellMenu"></div>
+<div class="modal" id="emailModal"><div class="modal-box">
+ <div class="modal-head"><div><h2>Enviar programação por e-mail</h2><p class="sub" style="margin:4px 0 0;font-size:12px;color:var(--muted)">Revise o e-mail, preencha os destinatários e gere o rascunho pronto.</p></div><button class="light" id="closeEmailBtn">Fechar</button></div>
+ <div class="mail-grid">
+  <div class="field"><label>Para</label><input id="mailTo" placeholder="email1@empresa.com; email2@empresa.com"></div>
+  <div class="field"><label>Cc</label><input id="mailCc" placeholder="Opcional"></div>
+  <div class="field full"><label>Assunto</label><input id="mailSubject"></div>
+  <div class="field full"><label class="chk" style="width:fit-content"><input type="checkbox" id="mailAttach" checked> Anexar a planilha Excel da programação (no arquivo .eml)</label></div>
+ </div>
+ <div class="mail-preview" id="mailPreview"></div>
+ <div class="modal-actions">
+  <button class="accent" id="emlBtn">⇩ Baixar e-mail pronto (.eml)</button>
+  <button class="primary" id="copyMailBtn">Copiar corpo e abrir e-mail</button>
+  <button class="light" id="xlsxMailBtn">⇩ Planilha (.xlsx)</button>
+  <button class="light" id="pngMailBtn">⇩ Imagem do dashboard (PNG)</button>
+ </div>
+ <p class="footer-note" id="mailMsg">Recomendado: baixar o e-mail pronto (.eml). Ao abrir o arquivo, o Outlook mostra o rascunho com o dashboard no corpo e a planilha anexada, só falta enviar.</p>
+</div></div>
+<script>
+const STORAGE_KEY='ppcm_gestao_hh_v3';
+// Recursos que podem ser programados junto com a atividade. Para incluir outro, basta adicionar o nome na lista.
+const RESOURCES=['Bombeiro','PTA','Tesourinha','Andaime'];
+// Código da área (3º trecho do local de instalação, ex.: 1301-INDL-ZOOA-MISTURA04 → ZOOA) → nome mostrado no dashboard.
+// Complete com as demais áreas. Se o código não estiver aqui, o próprio código aparece no gráfico.
+const AREA_MAP={ZOOA:'ZOOTECNICA',HIDL:'HIDROCAL'};
+const JORNADA_DEF={start:'07:12',end:'17:00',pause:1,pct:80};
+let db={techs:[],backlog:[],assignments:[],finalized:{},email:{to:'',cc:''},plans:[],lastExec:{},jornada:Object.assign({},JORNADA_DEF),seeded:false,mapView:'mes',planDone:{}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{if(typeof v==='number')return v;let s=String(v??'').trim().replace(/\s/g,'');if(!s)return 0;if(s.includes(',')&&s.includes('.'))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(',','.');let n=Number(s);return Number.isFinite(n)?n:0};
+const fmt=v=>num(v).toLocaleString('pt-BR',{maximumFractionDigits:1});
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(db))}catch(e){alert('Não foi possível salvar no navegador (limite de armazenamento). Use "Exportar dados" para guardar um backup e limpe dados antigos.')}}
+function load(){try{const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');db={techs:Array.isArray(d.techs)?d.techs:[],backlog:Array.isArray(d.backlog)?d.backlog:[],assignments:Array.isArray(d.assignments)?d.assignments:[],finalized:(d.finalized&&typeof d.finalized==='object')?d.finalized:{},email:{to:String(d.email?.to||''),cc:String(d.email?.cc||'')},plans:Array.isArray(d.plans)?d.plans:[],lastExec:(d.lastExec&&typeof d.lastExec==='object')?d.lastExec:{},jornada:Object.assign({},JORNADA_DEF,(d.jornada&&typeof d.jornada==='object')?d.jornada:{}),seeded:!!d.seeded,planDone:(d.planDone&&typeof d.planDone==='object')?d.planDone:{},itemHH:(d.itemHH&&typeof d.itemHH==='object')?d.itemHH:{},distYear:Number(d.distYear)||0,mapView:d.mapView==='semana'?'semana':'mes'}}catch(e){db={techs:[],backlog:[],assignments:[],finalized:{},email:{to:'',cc:''},plans:[],lastExec:{},jornada:Object.assign({},JORNADA_DEF),seeded:false,mapView:'mes',planDone:{}}}}
+function isoDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function mondayOf(date){const d=new Date(date+'T12:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return isoDate(d)}
+function addDays(iso,n){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return isoDate(d)}
+function isoWeek(date){const d=new Date(date+'T12:00:00');d.setHours(0,0,0,0);d.setDate(d.getDate()+3-((d.getDay()+6)%7));const first=new Date(d.getFullYear(),0,4);return {year:d.getFullYear(),week:1+Math.round(((d-first)/86400000-3+((first.getDay()+6)%7))/7)}}
+function weekStart(year,week){const jan4=new Date(Number(year),0,4);const day=(jan4.getDay()+6)%7;jan4.setDate(jan4.getDate()-day+(Number(week)-1)*7);return isoDate(jan4)}
+function weekKey(date){const w=isoWeek(date);return `${w.year}-W${String(w.week).padStart(2,'0')}`}
+function weekOfAssignment(a){return weekKey(a.date)}
+function getWeekStart(key){const m=key.match(/^(\d{4})-W(\d{2})$/);return m?weekStart(m[1],m[2]):isoDate(new Date())}
+function weekDays(key){const s=getWeekStart(key);return {start:s,end:addDays(s,6)}}
+function currentKey(){return weekKey(isoDate(new Date()))}
+function weekFromKey(key){const m=key.match(/(\d{4})-W(\d{2})/);return m?{year:+m[1],week:+m[2]}:isoWeek(isoDate(new Date()))}
+function typeLabel(code){return ({ZM01:'Corretiva',ZM03:'Preventiva',ZM04:'Preditiva'})[String(code).toUpperCase()]||'Não classificada'}
+function typePill(code){let cls=code==='ZM01'?'p-corretiva':code==='ZM03'?'p-preventiva':code==='ZM04'?'p-preditiva':'p-cancel';return `<span class="pill ${cls}">${esc(code)} · ${esc(typeLabel(code))}</span>`}
+function statusPill(status){const cls=status==='Concluída'?'p-done':status==='Em andamento'?'p-progress':status==='Cancelada'?'p-cancel':'p-backlog';return `<span class="pill ${cls}">${esc(status||'Programada')}</span>`}
+function resList(a){return Array.isArray(a.resources)?a.resources:[]}
+function resPills(a){const r=resList(a);return r.length?r.map(x=>`<span class="pill p-res">${esc(x)}</span>`).join(''):'<span class="muted">—</span>'}
+function techIdsOf(a){return Array.isArray(a.techIds)&&a.techIds.length?a.techIds:(a.techId?[a.techId]:[])}
+function techShare(a){return num(a.hh)/Math.max(1,techIdsOf(a).length)}
+function techNames(a){const ids=techIdsOf(a);if(!ids.length)return '—';return ids.map(id=>{const t=techById(id);return t?t.name:'Técnico removido'}).join(', ')}
+function techName(a){return techNames(a)}
+function yearsInData(){const years=new Set([new Date().getFullYear(),2024,2025,2026,2027,2028,2029,2030,2031,2032,2033,2034,2035,2036]);db.assignments.forEach(a=>{if(a.date)years.add(isoWeek(a.date).year)});return [...years].sort((a,b)=>a-b)}
+function fillYears(){const ids=['dashYear','progYear','adhYear','mapYear','annYear'];const years=yearsInData();ids.forEach(id=>{const el=$(id),old=el.value;el.innerHTML=years.map(y=>`<option value="${y}">${y}</option>`).join('');el.value=years.includes(Number(old))?old:(years.includes(isoWeek(isoDate(new Date())).year)?isoWeek(isoDate(new Date())).year:years[years.length-1])})}
+function fillWeeks(yearId,weekId){const y=Number($(yearId).value)||new Date().getFullYear();const current=isoWeek(isoDate(new Date()));const old=$(weekId).value;const max=isoWeek(`${y}-12-28`).week;$(weekId).innerHTML=Array.from({length:max},(_,i)=>`<option value="${i+1}">S${String(i+1).padStart(2,'0')}</option>`).join('');let w=Number(old)||((current.year===y)?current.week:1);if(w>max)w=max;$(weekId).value=String(w)}
+function activeKey(prefix){return `${$(prefix+'Year').value}-W${String($(prefix+'Week').value).padStart(2,'0')}`}
+function assignmentsFor(key){return db.assignments.filter(a=>weekOfAssignment(a)===key)}
+function backlogOpen(){const used=new Set(db.assignments.filter(a=>a.status!=='Cancelada').map(a=>String(a.orderId)));return db.backlog.filter(b=>!used.has(String(b.id)))}
+function techById(id){return db.techs.find(t=>t.id===id)}
+function orderById(id){return db.backlog.find(b=>b.id===id)}
+function plannedHH(key){return assignmentsFor(key).filter(a=>a.status!=='Cancelada').reduce((s,a)=>s+num(a.hh),0)}
+function availableHH(){return db.techs.reduce((s,t)=>s+num(t.hours),0)}
+function doneAssignments(key){return assignmentsFor(key).filter(a=>a.status==='Concluída')}
+function adherence(key,metric='activities'){const arr=assignmentsFor(key).filter(a=>a.status!=='Cancelada');if(metric==='hh'){const total=arr.reduce((s,a)=>s+num(a.hh),0);return total?arr.filter(a=>a.status==='Concluída').reduce((s,a)=>s+num(a.hh),0)/total*100:0}return arr.length?arr.filter(a=>a.status==='Concluída').length/arr.length*100:0}
+function renderDashboard(){const key=activeKey('dash');const aa=assignmentsFor(key);const planned=plannedHH(key),avail=availableHH();$('kBacklog').textContent=backlogOpen().length;$('kAvailable').textContent=fmt(avail);$('kPlanned').textContent=fmt(planned);$('kAdherence').textContent=Math.round(adherence(key))+'%';$('dashWeekLabel').textContent=`${key.replace('-W',' · S')} | ${weekDays(key).start} a ${weekDays(key).end}`;$('dashAvailText').textContent=fmt(avail)+' HH';$('dashPlannedText').textContent=fmt(planned)+' HH';$('availFill').style.width=(avail?100:0)+'%';$('plannedFill').style.width=(avail?Math.min(100,planned/avail*100):0)+'%';$('capacityNote').textContent=planned>avail?`A programação excede a capacidade em ${fmt(planned-avail)} HH.`:`Saldo de capacidade: ${fmt(avail-planned)} HH.`;const open=backlogOpen();const counts=['ZM01','ZM03','ZM04'].map(t=>({t,n:open.filter(b=>b.typeCode===t).length}));$('typeSummary').innerHTML=counts.map(x=>`<div style="margin:17px 0"><div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:7px;font-size:12px">${typePill(x.t)}<b>${x.n}</b></div><div class="progress-track"><div class="progress-fill" style="width:${open.length?x.n/open.length*100:0}%;background:${x.t==='ZM01'?'var(--red)':x.t==='ZM03'?'var(--green)':'var(--blue)'}"></div></div></div>`).join('')||'Sem ordens importadas.';$('dashAssignments').innerHTML=aa.length?aa.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(a=>{const o=orderById(a.orderId);return `<tr><td>${esc(a.date)}</td><td>${esc(o?.order||a.orderText||'—')}</td><td>${typePill(o?.typeCode||'')}</td><td>${esc(o?.shortText||a.shortText||'')}</td><td>${esc(techName(a))}</td><td>${resPills(a)}</td><td>${fmt(a.hh)}</td><td>${statusPill(a.status)}</td></tr>`}).join(''):`<tr><td colspan="8" class="empty">Nenhuma atividade programada para esta semana.</td></tr>`}
+function renderBacklog(){const open=backlogOpen();$('bTotal').textContent=db.backlog.length;$('bCorrective').textContent=db.backlog.filter(b=>b.typeCode==='ZM01').length;$('bPreventive').textContent=db.backlog.filter(b=>b.typeCode==='ZM03').length;$('bPredictive').textContent=db.backlog.filter(b=>b.typeCode==='ZM04').length;const q=$('backlogSearch').value.toLowerCase(),tf=$('typeFilter').value,pf=$('priorityFilter').value;const rows=db.backlog.filter(b=>(!q||[b.order,b.shortText,b.location].join(' ').toLowerCase().includes(q))&&(!tf||b.typeCode===tf)&&(!pf||String(b.priority)===pf)).slice().sort((a,b)=>a.priority-b.priority||String(a.order).localeCompare(String(b.order),'pt-BR',{numeric:true}));$('backlogRows').innerHTML=rows.length?rows.map(b=>{const assigned=!open.some(x=>x.id===b.id);return `<tr><td><b>${esc(b.order)}</b></td><td>${typePill(b.typeCode)}</td><td class="priority">${b.priority===999?'—':esc(b.priority)}</td><td>${esc(b.shortText)}</td><td>${esc(b.location)}</td><td>${fmt(b.duration)}</td><td>${fmt(b.people)}</td><td><b>${fmt(b.hhTotal)}</b>${b.hhTotal===0?'<div class="small" style="color:var(--orange)">Conferir HH</div>':''}</td><td>${assigned?'<span class="pill p-progress">Programada</span>':`<button class="light" onclick="prepareOrder('${b.id}')">Programar</button>`}</td></tr>`}).join(''):`<tr><td colspan="9" class="empty">Nenhuma ordem encontrada. Importe uma planilha para carregar o backlog.</td></tr>`;fillOrderOptions()}
+function techGroups(){return [...new Set(db.techs.map(t=>t.group||'Sem grupo'))]}
+function renderTechs(){
+ const key=activeKey('prog');
+ fillSelect('tbGroup','Todos os grupos',techGroups());
+ const q=normS($('tbSearch').value).trim().split(/\s+/).filter(Boolean),g=$('tbGroup').value;
+ const list=db.techs.filter(t=>(!g||(t.group||'Sem grupo')===g)&&q.every(w=>normS([t.name,t.role,t.group].join(' ')).includes(w)));
+ $('techRows').innerHTML=list.length?list.map(t=>{const used=assignmentsFor(key).filter(a=>techIdsOf(a).includes(t.id)&&a.status!=='Cancelada').reduce((s,a)=>s+techShare(a),0);return `<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.group||'—')}</td><td>${esc(t.role)}</td><td>${fmt(t.hours)} HH</td><td>${fmt(used)} HH</td><td>${fmt(num(t.hours)-used)} HH</td><td><button class="danger" onclick="deleteTech('${t.id}')">Excluir</button></td></tr>`}).join(''):`<tr><td colspan="7" class="empty">${db.techs.length?'Nenhum técnico encontrado com esse filtro.':'Cadastre os técnicos ou carregue a equipe padrão.'}</td></tr>`;
+ $('techNote').textContent=db.techs.length?`Mostrando ${list.length} de ${db.techs.length} técnico(s) · capacidade total da equipe: ${fmt(availableHH())} HH por semana.`:'';
+ $('techGroupList').innerHTML=techGroups().filter(x=>x!=='Sem grupo').map(x=>`<option value="${esc(x)}">`).join('');
+ fillTechOptions()}
+function fillTechOptions(){
+ const box=$('assignTechs'),old=new Set([...box.querySelectorAll('input:checked')].map(i=>i.value));
+ const groups=techGroups();
+ box.innerHTML=db.techs.length?groups.map(g=>`<div class="tgrp" data-g="${esc(g)}"><div class="tgrp-t">${esc(g)} <button type="button" class="chipbtn" data-all="${esc(g)}">marcar / desmarcar visíveis</button></div><div class="checks">${db.techs.filter(t=>(t.group||'Sem grupo')===g).map(t=>`<label class="chk" data-n="${esc(normS(t.name+' '+t.role))}"><input type="checkbox" value="${esc(t.id)}"${old.has(t.id)?' checked':''}> ${esc(t.name)} <span class="muted">· ${esc(t.role)}</span></label>`).join('')}</div></div>`).join(''):'<span class="muted small">Cadastre técnicos na aba Técnicos.</span>';
+ fillSelect('techGroupFilter','Todos os grupos',groups);
+ const f=$('wkTechFilter'),oldF=f.value;f.innerHTML='<option value="">Todos os técnicos</option>'+db.techs.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');if(db.techs.some(t=>t.id===oldF))f.value=oldF;
+ applyTechFilter()}
+function fillResourceControls(){const box=$('assignResources');if(!box.dataset.ready){box.innerHTML=RESOURCES.map(r=>`<label class="chk"><input type="checkbox" value="${esc(r)}"> ${esc(r)}</label>`).join('');box.dataset.ready='1'}const f=$('wkResFilter');if(!f.dataset.ready){f.innerHTML='<option value="">Todos os recursos</option>'+RESOURCES.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join('');f.dataset.ready='1'}}
+function syncWeekDates(){const key=activeKey('prog'),d=weekDays(key);$('weekStartDisplay').value=d.start;$('weekEndDisplay').value=d.end;const date=$('assignDate');if(!date.value||weekKey(date.value)!==key)date.value=d.start;date.min=d.start;date.max=d.end}
+
+/* ===== Visão semanal em grade (dias da semana) ===== */
+function dayHeads(key){const s=getWeekStart(key);const names=['SEG','TER','QUA','QUI','SEX','SÁB','DOM'];const meses=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];return names.map((n,i)=>{const iso=addDays(s,i);const d=new Date(iso+'T12:00:00');return {iso,name:n,label:`${String(d.getDate()).padStart(2,'0')}/${meses[d.getMonth()]}`}})}
+function gridHead(days,fixed){return `<thead><tr>${fixed.map(()=>'<th class="wk-blank"></th>').join('')}${days.map(d=>`<th class="wk-date">${d.label}</th>`).join('')}</tr><tr>${fixed.map(f=>`<th class="wk-h">${f}</th>`).join('')}${days.map(d=>`<th class="wk-day">${d.name}</th>`).join('')}</tr></thead>`}
+function renderWeekGrid(){
+  const key=activeKey('prog'),days=dayHeads(key),wk=weekFromKey(key);
+  const tf=$('wkTechFilter').value;
+  $('wkGridSub').textContent=`Semana ${wk.week} · ${days[0].label} a ${days[6].label} — células rosa indicam o dia de execução (HH programado).`;
+  const list=assignmentsFor(key).filter(a=>a.status!=='Cancelada'&&(!tf||techIdsOf(a).includes(tf))).slice().sort((a,b)=>a.date.localeCompare(b.date)||String(a.orderText||'').localeCompare(String(b.orderText||''),'pt-BR',{numeric:true}));
+  const fixed=['Ordem','Cla','Descrição','Local','Técnico','Recursos'];
+  let body='';
+  list.forEach(a=>{const o=orderById(a.orderId)||{};body+=`<tr><td class="wk-text"><b>${esc(o.order||a.orderText||'—')}</b></td><td class="wk-text">${o.priority===999||o.priority===undefined?'':esc(o.priority)}</td><td class="wk-text">${esc(o.shortText||a.shortText||'')}</td><td class="wk-text">${esc(o.location||'')}</td><td class="wk-text">${esc(techName(a))}</td><td class="wk-text">${resPills(a)}</td>${days.map(d=>d.iso===a.date?`<td class="wk-on">${fmt(a.hh)} HH</td>`:'<td></td>').join('')}</tr>`});
+  if(!list.length)body=`<tr><td colspan="${fixed.length+7}" class="empty">Nenhuma atividade programada nesta semana.</td></tr>`;
+  $('wkGridTable').innerHTML=gridHead(days,fixed)+`<tbody>${body}</tbody>`;
+  renderResourceView(key,days);
+}
+function renderResourceView(key,days){
+  const rf=$('wkResFilter').value;
+  const act=assignmentsFor(key).filter(a=>a.status!=='Cancelada'&&resList(a).length);
+  const shown=RESOURCES.filter(r=>!rf||r===rf);
+  // Resumo de ocupação: recurso x dia
+  let sum='';
+  shown.forEach(r=>{sum+=`<tr><td class="wk-text"><b>${esc(r)}</b></td>${days.map(d=>{const n=act.filter(a=>a.date===d.iso&&resList(a).includes(r)).length;return n>1?`<td class="wk-warn" title="Conflito: ${n} atividades">${n}</td>`:n===1?`<td class="wk-on">1</td>`:'<td></td>'}).join('')}</tr>`});
+  $('resSummaryTable').innerHTML=gridHead(days,['Ocupação'])+`<tbody>${sum}</tbody>`;
+  // Detalhe: uma linha por recurso/atividade
+  const rows=[];
+  act.forEach(a=>resList(a).forEach(r=>{if(!rf||r===rf)rows.push({r,a})}));
+  rows.sort((x,y)=>RESOURCES.indexOf(x.r)-RESOURCES.indexOf(y.r)||x.a.date.localeCompare(y.a.date));
+  const fixed=['Recurso','Ordem','Descrição','Local','Técnico'];
+  let body='';
+  rows.forEach(({r,a})=>{const o=orderById(a.orderId)||{};const clash=act.filter(x=>x.date===a.date&&resList(x).includes(r)).length>1;body+=`<tr><td class="wk-text"><span class="pill p-res">${esc(r)}</span></td><td class="wk-text"><b>${esc(o.order||a.orderText||'—')}</b></td><td class="wk-text">${esc(o.shortText||a.shortText||'')}</td><td class="wk-text">${esc(o.location||'')}</td><td class="wk-text">${esc(techName(a))}</td>${days.map(d=>d.iso===a.date?`<td class="${clash?'wk-warn':'wk-on'}">${esc(o.order||a.orderText||'')}</td>`:'<td></td>').join('')}</tr>`});
+  if(!rows.length)body=`<tr><td colspan="${fixed.length+7}" class="empty">Nenhum recurso programado nesta semana${rf?' para '+esc(rf):''}.</td></tr>`;
+  $('resGridTable').innerHTML=gridHead(days,fixed)+`<tbody>${body}</tbody>`;
+}
+
+function renderProgram(){const key=activeKey('prog'),arr=assignmentsFor(key),avail=availableHH(),planned=plannedHH(key);$('pAvailable').textContent=fmt(avail);$('pPlanned').textContent=fmt(planned);$('pRemaining').textContent=fmt(avail-planned);$('pActivities').textContent=arr.filter(a=>a.status!=='Cancelada').length;$('assignmentRows').innerHTML=arr.length?arr.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(a=>{const o=orderById(a.orderId);return `<tr><td>${esc(a.date)}</td><td><b>${esc(o?.order||a.orderText||'—')}</b></td><td>${typePill(o?.typeCode||'')}</td><td>${esc(o?.shortText||a.shortText||'')}</td><td>${esc(o?.location||'')}</td><td>${esc(techName(a))}</td><td>${resPills(a)}</td><td>${fmt(a.hh)}</td><td><select aria-label="Status" onchange="changeStatus('${a.id}',this.value)">${['Programada','Em andamento','Concluída','Cancelada'].map(s=>`<option ${a.status===s?'selected':''}>${s}</option>`).join('')}</select></td><td><button class="danger" onclick="deleteAssignment('${a.id}')">Remover</button></td></tr>`}).join(''):`<tr><td colspan="10" class="empty">Nenhuma atividade programada nesta semana.</td></tr>`;renderTechs();syncWeekDates();renderWeekGrid();renderFinalBadge()}
+function renderAdherence(){const key=activeKey('adh'),arr=assignmentsFor(key).filter(a=>a.status!=='Cancelada'),done=arr.filter(a=>a.status==='Concluída'),doneHH=done.reduce((s,a)=>s+num(a.hh),0);$('aPlanned').textContent=arr.length;$('aDone').textContent=done.length;$('aRate').textContent=Math.round(adherence(key,$('adhMetric').value))+'%';$('aHH').textContent=fmt(doneHH)+' HH';$('yearBadge').textContent=$('adhYear').value;$('adhChartTitle').textContent=`Aderência por semana · ${$('adhYear').value}`;const y=Number($('adhYear').value),max=isoWeek(`${y}-12-28`).week;let bars='';for(let w=1;w<=max;w++){const k=`${y}-W${String(w).padStart(2,'0')}`,rate=adherence(k,$('adhMetric').value),selected=k===key;bars+=`<div class="bar-group" title="S${String(w).padStart(2,'0')}: ${Math.round(rate)}%"><div class="bar-val">${Math.round(rate)}%</div><div class="bar ${selected?'selected':''}" style="height:${Math.max(2,rate/100*190)}px"></div><div class="bar-label">S${String(w).padStart(2,'0')}</div></div>`}$('adherenceChart').innerHTML=bars;$('adherenceRows').innerHTML=arr.length?arr.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(a=>{const o=orderById(a.orderId);return `<tr><td>${esc(a.date)}</td><td>${esc(o?.order||a.orderText||'—')}</td><td>${esc(o?.shortText||a.shortText||'')}</td><td>${esc(techName(a))}</td><td>${fmt(a.hh)}</td><td><select onchange="changeStatus('${a.id}',this.value)">${['Programada','Em andamento','Concluída','Cancelada'].map(s=>`<option ${a.status===s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`}).join(''):`<tr><td colspan="6" class="empty">Não há atividades nesta semana. Programe atividades para acompanhar a aderência.</td></tr>`}
+function renderAll(){fillYears();['dash','prog','adh'].forEach(p=>fillWeeks(p+'Year',p+'Week'));renderDashboard();renderBacklog();renderProgram();renderAdherence();renderMap();renderAnnual()}
+function showPage(page){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===page));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const titles={dashboard:'Dashboard de HH',backlog:'Backlog de ordens',tecnicos:'Cadastro de técnicos',programacao:'Programação semanal',aderencia:'Aderência semanal',mapa:'Mapa anual de planos',anual:'Visão anual'};$('pageTitle').textContent=titles[page]||'PPCM';if(page==='programacao')renderProgram();if(page==='tecnicos')renderTechs();if(page==='mapa')renderMap();if(page==='anual')renderAnnual()}
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
+['dash','prog','adh'].forEach(p=>{$(p+'Year').addEventListener('change',()=>{fillWeeks(p+'Year',p+'Week');if(p==='prog')syncWeekDates();renderAll()});$(p+'Week').addEventListener('change',()=>{if(p==='prog')syncWeekDates();renderAll()})});
+$('adhMetric').addEventListener('change',renderAdherence);
+$('wkTechFilter').addEventListener('change',renderWeekGrid);
+$('wkResFilter').addEventListener('change',renderWeekGrid);
+$('techForm').addEventListener('submit',e=>{e.preventDefault();
+ const name=$('techName').value.trim();
+ if(db.techs.some(t=>normS(t.name)===normS(name))&&!confirm('Já existe um técnico com esse nome. Cadastrar mesmo assim?'))return;
+ db.techs.push({id:crypto.randomUUID(),name,role:$('techRole').value.trim(),group:$('techGroup').value.trim(),hours:num($('techHours').value)});
+ save();e.target.reset();$('techHours').value=weeklyHH();renderAll()});
+$('assignForm').addEventListener('submit',e=>{e.preventDefault();
+ const o=orderById($('assignOrder').value),techIds=selectedTechIds(),date=$('assignDate').value,hh=num($('assignHH').value),key=activeKey('prog');
+ if(!o||!techIds.length||!date||!hh){alert('Preencha a ordem, ao menos um técnico, a data e o HH.');return}
+ if(weekKey(date)!==key){alert('A data escolhida não pertence à semana selecionada.');return}
+ const dow=new Date(date+'T12:00:00').getDay();if((dow===0||dow===6)&&!confirm('A data escolhida é fim de semana e a equipe trabalha de segunda a sexta. Deseja programar mesmo assim?'))return;
+ const resources=[...document.querySelectorAll('#assignResources input:checked')].map(i=>i.value);
+ const share=hh/techIds.length;
+ const over=techIds.map(techById).filter(Boolean).filter(t=>assignmentsFor(key).filter(a=>techIdsOf(a).includes(t.id)&&a.status!=='Cancelada').reduce((s,a)=>s+techShare(a),0)+share>num(t.hours));
+ if(over.length&&!confirm(`A programação ficará acima da capacidade semanal de: ${over.map(t=>t.name).join(', ')}. Deseja continuar?`))return;
+ const clashes=resources.filter(r=>db.assignments.some(a=>a.status!=='Cancelada'&&a.date===date&&resList(a).includes(r)));
+ if(clashes.length&&!confirm(`Já existe programação em ${date} usando: ${clashes.join(', ')}. Deseja programar mesmo assim?`))return;
+ db.assignments.push({id:crypto.randomUUID(),orderId:o.id,orderText:o.order,shortText:o.shortText,techId:techIds[0],techIds,date,hh,resources,category:$('assignCat').value||o.category||'',status:'Programada',planKey:o.planKey||'',note:$('assignNote').value.trim(),createdAt:new Date().toISOString()});
+ save();$('assignNote').value='';clearOrder(true);$('assignHH').value='';$('orderSearch').value='';document.querySelectorAll('#assignResources input').forEach(i=>i.checked=false);$('assignCat').value='';renderAll();
+ const f=$('orderSearch');if(f.focus)f.focus()});
+function changeStatus(id,status){const a=db.assignments.find(x=>x.id===id);if(a){a.status=status;save();renderAll()}}
+function deleteAssignment(id){if(!confirm('Remover esta atividade da programação?'))return;db.assignments=db.assignments.filter(a=>a.id!==id);save();renderAll()}
+function deleteTech(id){if(db.assignments.some(a=>techIdsOf(a).includes(id))&&!confirm('Este técnico possui atividades programadas. Excluir mesmo assim?'))return;db.techs=db.techs.filter(t=>t.id!==id);save();renderAll()}
+function prepareOrder(id){const b=db.backlog.find(x=>x.id===id);if(!b)return;showPage('programacao');selectOrder(id);window.scrollTo({top:0,behavior:'smooth'})}
+window.changeStatus=changeStatus;window.deleteAssignment=deleteAssignment;window.deleteTech=deleteTech;window.prepareOrder=prepareOrder;
+$('backlogSearch').addEventListener('input',renderBacklog);$('typeFilter').addEventListener('change',renderBacklog);$('priorityFilter').addEventListener('change',renderBacklog);
+function normalizeHeader(h){return String(h??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function findVal(row,aliases){const keys=Object.keys(row);for(const a of aliases){const target=normalizeHeader(a);const k=keys.find(x=>normalizeHeader(x)===target);if(k!==undefined)return row[k]}return ''}
+function convertRow(r,index){const order=findVal(r,['Ordem','Order','Número da ordem']);const type=String(findVal(r,['Tipo de Ordem','Tipo ordem','Tipo'])) .trim().toUpperCase();const priorityRaw=findVal(r,['Prioridade','Priority']);const duration=num(findVal(r,['Duração normal','Duracao normal','Duração','Horas','Duration']));const people=num(findVal(r,['Número','Numero','Quantidade de pessoal','Número de pessoal','Qtd pessoal','Pessoal']));const shortText=String(findVal(r,['Texto breve','Texto breve da ordem','Descrição','Descricao','Short text'])??'').trim();const location=String(findVal(r,['Local de Inst.','Local de instalação','Local de Instalação','Local de Inst','Loc.instalação','Local'])??'').trim();const id='b_'+String(order||index).trim().replace(/\s/g,'_')+'_'+index;return {id,order:String(order??'').trim(),typeCode:type,priority:String(priorityRaw).trim()===''?999:num(priorityRaw),shortText,location,duration,people,hhTotal:duration*people,area:String(findVal(r,['Área','Area'])??'').trim(),planKey:(()=>{const pl=findVal(r,['Plano manutenção','Plano de manutenção','Plano manut.','Plano']),it=findVal(r,['Item manutenção','Item de manutenção','Item manut.','Item']);return String(pl??'').trim()||String(it??'').trim()?keyPI(pl,it):''})(),category:detectCat(String(findVal(r,['Categoria','Classificação','Classificacao','SHE/QUA/SOB'])??''),shortText)}}
+$('importBtn').addEventListener('click',async()=>{const file=$('excelFile').files[0];if(!file){$('importMessage').textContent='Selecione um arquivo Excel ou CSV primeiro.';return}try{let rows;if(file.name.toLowerCase().endsWith('.csv')){const text=await file.text();rows=parseCSV(text)}else{if(!window.XLSX)throw new Error('A biblioteca de leitura do Excel não carregou. Verifique a conexão e tente novamente, ou importe CSV.');const data=await file.arrayBuffer();const wb=XLSX.read(data,{type:'array',cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];rows=XLSX.utils.sheet_to_json(ws,{defval:''})}if(!rows.length)throw new Error('A planilha não contém linhas de dados.');const converted=rows.map(convertRow).filter(b=>b.order);if(!converted.length)throw new Error('Não encontrei valores na coluna Ordem. Confira os cabeçalhos da planilha.');const unknown=converted.filter(b=>!['ZM01','ZM03','ZM04'].includes(b.typeCode)).length;if(!confirm(`Foram encontradas ${converted.length} ordens.${unknown?`\n${unknown} ordem(ns) têm tipo diferente de ZM01, ZM03 ou ZM04.`:''}\n\nSubstituir o backlog atual pela planilha importada? As atividades já programadas serão preservadas.`))return;db.backlog=converted;save();$('importMessage').textContent=`Importação concluída: ${converted.length} ordens carregadas${unknown?` · ${unknown} tipo(s) não classificado(s)`:''}.`;renderAll()}catch(err){$('importMessage').textContent='Erro na importação: '+err.message}});
+function parseCSV(text){const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(!lines.length)return[];const delimiter=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?';':',';function split(line){let out=[],cur='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&line[i+1]==='"'&&q){cur+='"';i++}else if(c==='"')q=!q;else if(c===delimiter&&!q){out.push(cur);cur=''}else cur+=c}out.push(cur);return out}const headers=split(lines[0]).map(x=>x.trim());return lines.slice(1).map(line=>{const vals=split(line),obj={};headers.forEach((h,i)=>obj[h]=vals[i]??'');return obj})}
+$('clearBacklogBtn').addEventListener('click',()=>{if(!confirm('Limpar todas as ordens do backlog? As atividades já programadas serão mantidas.'))return;db.backlog=[];save();renderAll();$('importMessage').textContent='Backlog limpo.'});
+$('templateBtn').addEventListener('click',()=>{const csv='Ordem;Tipo de Ordem;Prioridade;Texto breve;Local de Inst.;Duração normal;Número\n1000001;ZM01;1;Exemplo de atividade;AREA A;2;3\n';const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='modelo_backlog_ppcm.csv';a.click();URL.revokeObjectURL(a.href)});
+$('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup_ppcm_gestao_hh.json';a.click();URL.revokeObjectURL(a.href)});
+
+function exportProgrammingExcel(returnOnly){
+  if(!window.XLSX){
+    alert('A biblioteca de Excel não carregou. Verifique a conexão com a internet e tente novamente.');
+    return;
+  }
+  const key=activeKey('prog');
+  const week=weekDays(key);
+  const list=assignmentsFor(key)
+    .filter(a=>a.status!=='Cancelada')
+    .slice()
+    .sort((a,b)=>a.date.localeCompare(b.date)||String(a.orderText||orderById(a.orderId)?.order||'').localeCompare(String(b.orderText||orderById(b.orderId)?.order||''),'pt-BR',{numeric:true}));
+
+  if(!list.length){
+    alert('Não há atividades programadas nesta semana para exportar.');
+    return;
+  }
+
+  const rows=list.map(a=>{
+    const o=orderById(a.orderId)||{};
+    const ts=techIdsOf(a).map(techById).filter(Boolean);
+    const d=new Date(a.date+'T12:00:00');
+    const dias=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+    return {
+      'Ano':weekFromKey(key).year,
+      'Semana':`S${String(weekFromKey(key).week).padStart(2,'0')}`,
+      'Data programada':a.date,
+      'Dia da semana':dias[d.getDay()],
+      'Ordem':o.order||a.orderText||'',
+      'Tipo de ordem':o.typeCode||'',
+      'Classificação':typeLabel(o.typeCode||''),
+      'Prioridade':o.priority===999||o.priority===undefined?'':o.priority,
+      'Texto breve':o.shortText||a.shortText||'',
+      'Local de instalação':o.location||'',
+      'Técnico responsável':ts.length?ts.map(x=>x.name).join(', '):(techIdsOf(a).length?'Técnico removido':''),
+      'Função do técnico':ts.map(x=>x.role).filter(Boolean).join(', '),
+      'Recursos':resList(a).join(', '),
+      'Área':areaOf(o),
+      'Categoria':a.category||o.category||'',
+      'Duração normal (h)':num(o.duration),
+      'Número de pessoas':num(o.people),
+      'HH programado':num(a.hh),
+      'Status':a.status||'Programada',
+      'Observações':a.note||''
+    };
+  });
+
+  const totalHH=rows.reduce((s,r)=>s+num(r['HH programado']),0);
+  const summary=[
+    ['PROGRAMAÇÃO SEMANAL PPCM'],
+    ['Ano',weekFromKey(key).year,'Semana',`S${String(weekFromKey(key).week).padStart(2,'0')}`],
+    ['Início da semana',week.start,'Fim da semana',week.end],
+    ['Total de atividades',rows.length,'HH programado',totalHH],
+    [],
+    ['Técnico','Função','HH disponível semanal','HH programado','Saldo HH','Quantidade de atividades']
+  ];
+  db.techs.forEach(t=>{
+    const mineA=list.filter(a=>techIdsOf(a).includes(t.id));
+    const used=Math.round(mineA.reduce((s,a)=>s+techShare(a),0)*10)/10;
+    summary.push([t.name,t.role,num(t.hours),used,Math.round((num(t.hours)-used)*10)/10,mineA.length]);
+  });
+
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.json_to_sheet(rows);
+  ws['!cols']=[
+    {wch:8},{wch:10},{wch:15},{wch:18},{wch:14},{wch:14},{wch:16},{wch:12},
+    {wch:42},{wch:25},{wch:28},{wch:24},{wch:22},{wch:16},{wch:11},{wch:18},{wch:17},{wch:16},{wch:18},{wch:35}
+  ];
+  XLSX.utils.book_append_sheet(wb,ws,'Programação semanal');
+  const sumWs=XLSX.utils.aoa_to_sheet(summary);
+  sumWs['!cols']=[{wch:28},{wch:24},{wch:23},{wch:20},{wch:16},{wch:25}];
+  XLSX.utils.book_append_sheet(wb,sumWs,'Resumo HH por técnico');
+  const filename=`Programacao_PPCM_${weekFromKey(key).year}_S${String(weekFromKey(key).week).padStart(2,'0')}.xlsx`;
+  if(returnOnly)return {wb,filename};
+  XLSX.writeFile(wb,filename);
+}
+$('exportScheduleBtn').addEventListener('click',()=>exportProgrammingExcel(false));
+
+
+// Personalização do espelho: a cor e a imagem podem ser trocadas quando forem fornecidas.
+const ESPELHO_CONFIG = {
+  cor: '203764',          // cor principal do cabeçalho; trocar pelo código HEX fornecido
+  corAgenda: 'CFDCF3',    // cor das células dos dias programados
+  imagemUrl: ''            // URL pública da imagem/banner; deixar vazio até receber a imagem final
+};
+function exportTechMirrorsExcel(){
+  if(!window.ExcelJS){
+    alert('A biblioteca de formatação do Excel não carregou. Verifique a conexão com a internet e tente novamente.');
+    return;
+  }
+  const key=activeKey('prog');
+  const wk=weekFromKey(key);
+  const week=weekDays(key);
+  const assignments=assignmentsFor(key).filter(a=>a.status!=='Cancelada');
+  if(!db.techs.length){alert('Cadastre ao menos um técnico antes de exportar os espelhos.');return;}
+  if(!assignments.length){alert('Não há atividades programadas nesta semana para gerar os espelhos.');return;}
+  (async()=>{
+    const wb=new ExcelJS.Workbook();
+    wb.creator='PPCM Gestão de HH';
+    wb.subject='Espelho semanal individual por técnico';
+    wb.created=new Date();
+    const main=ESPELHO_CONFIG.cor.replace('#','').toUpperCase();
+    const pink=ESPELHO_CONFIG.corAgenda.replace('#','').toUpperCase();
+    const days=['SEG','TER','QUA','QUI','SEX','SÁB','DOM'];
+    const dayDates=[];
+    const startDate=new Date(week.start+'T12:00:00');
+    for(let i=0;i<7;i++){const d=new Date(startDate);d.setDate(d.getDate()+i);dayDates.push(d);}
+    const fmtDate=d=>`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
+    const fullDate=d=>`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+    const border={top:{style:'thin',color:{argb:'FF999999'}},left:{style:'thin',color:{argb:'FF999999'}},bottom:{style:'thin',color:{argb:'FF999999'}},right:{style:'thin',color:{argb:'FF999999'}}};
+    const safeName=(name,used)=>{let base=String(name||'Técnico').replace(/[\\/?*\[\]:]/g,' ').trim().slice(0,31)||'Técnico',n=2,out=base;while(used.has(out)){const suf=` (${n++})`;out=base.slice(0,31-suf.length)+suf;}used.add(out);return out;};
+    const usedNames=new Set();
+    db.techs.forEach(t=>{
+      const mine=assignments.filter(a=>techIdsOf(a).includes(t.id)).slice().sort((a,b)=>a.date.localeCompare(b.date));
+      if(!mine.length)return;
+      const ws=wb.addWorksheet(safeName(t.name,usedNames),{views:[{state:'frozen',ySplit:4,xSplit:2}]});
+      ws.columns=[
+        {header:'EQUIPE',key:'equipe',width:14},
+        {header:'ORDEM',key:'ordem',width:13},
+        {header:'CLA',key:'classe',width:8},
+        {header:'DESCRIÇÃO',key:'descricao',width:39},
+        {header:'LOCAL',key:'local',width:23},
+        {header:'DATA I',key:'dataI',width:13},
+        {header:'DATA F',key:'dataF',width:13},
+        {header:'EXECUTANTE 1',key:'exec',width:22},
+        ...days.map((d,i)=>({header:d,key:'dia'+i,width:11}))
+      ];
+      ws.mergeCells(1,1,1,15);
+      const title=ws.getCell(1,1);
+      title.value=`PROGRAMAÇÃO DE MANUTENÇÃO – SEMANA ${wk.week}`;
+      title.font={name:'Arial',size:14,bold:true,color:{argb:'FFFFFFFF'}};
+      title.alignment={horizontal:'center',vertical:'middle'};
+      title.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+main}};
+      ws.getRow(1).height=30;
+      ws.mergeCells(2,1,2,8);
+      ws.getCell(2,1).value=`TÉCNICO: ${t.name}  |  FUNÇÃO: ${t.role||'Não informada'}`;
+      ws.getCell(2,1).font={bold:true,color:{argb:'FF333333'},size:10};
+      ws.getCell(2,1).alignment={vertical:'middle'};
+      ws.mergeCells(2,9,2,15);
+      ws.getCell(2,9).value=`${fullDate(dayDates[0])}  a  ${fullDate(dayDates[6])}`;
+      ws.getCell(2,9).alignment={horizontal:'center',vertical:'middle'};
+      ws.getRow(2).height=23;
+      ws.mergeCells(3,1,3,15);
+      const used=mine.reduce((sum,a)=>sum+techShare(a),0);
+      ws.getCell(3,1).value=`HH DISPONÍVEL: ${num(t.hours)}   |   HH PROGRAMADO: ${fmt(used)}   |   SALDO: ${fmt(num(t.hours)-used)}`;
+      ws.getCell(3,1).font={bold:true,size:10,color:{argb:'FF203764'}};
+      ws.getCell(3,1).alignment={vertical:'middle'};
+      ws.getRow(3).height=21;
+      const hdr=ws.getRow(4);
+      hdr.values=['EQUIPE','ORDEM','CLA','DESCRIÇÃO','LOCAL','DATA I','DATA F','EXECUTANTE 1',...dayDates.map(fmtDate)];
+      hdr.height=25;
+      hdr.eachCell(c=>{c.font={bold:true,size:9,color:{argb:'FF222222'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE8E8E8'}};c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border=border;});
+      mine.forEach(a=>{
+        const o=orderById(a.orderId)||{};
+        const d=new Date(a.date+'T12:00:00');
+        const res=resList(a).join(', ');
+        const others=techIdsOf(a).filter(id=>id!==t.id).map(id=>(techById(id)||{}).name).filter(Boolean);
+        const row=ws.addRow([
+          t.role||'',
+          o.order||a.orderText||'',
+          o.priority===999||o.priority===undefined?'':o.priority,
+          (o.shortText||a.shortText||'')+(res?`  [Recursos: ${res}]`:''),
+          o.location||'',
+          a.date?fullDate(new Date(a.date+'T12:00:00')):'',
+          a.date?fullDate(new Date(a.date+'T12:00:00')):'',
+          t.name+(others.length?`\n+ ${others.join(', ')}`:''),
+          ...dayDates.map(dd=>(dd.toDateString()===d.toDateString())?`${fmt(techShare(a))} HH`: '')
+        ]);
+        row.height=others.length?42:29;
+        row.eachCell(c=>{c.font={name:'Arial',size:9,color:{argb:'FF222222'}};c.alignment={vertical:'middle',horizontal:'left',wrapText:true};c.border=border;});
+        for(let i=9;i<=15;i++){
+          const c=row.getCell(i);
+          c.alignment={horizontal:'center',vertical:'middle',wrapText:true};
+          if(c.value){c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+pink}};c.font={bold:true,size:9,color:{argb:'FF222222'}};}
+        }
+      });
+      if(!mine.length){
+        const row=ws.addRow(['','','','Nenhuma atividade programada para este técnico','','','','','','','','','','','','']);
+        ws.mergeCells(row.number,4,row.number,8);
+        row.height=28;
+      }
+      ws.autoFilter={from:{row:4,column:1},to:{row:4+Math.max(mine.length,1),column:15}};
+      ws.pageSetup={orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:1,paperSize:ws.PaperSize.A4,margins:{left:0.2,right:0.2,top:0.35,bottom:0.35,header:0.1,footer:0.1}};
+      ws.properties.defaultRowHeight=20;
+      // Área inferior reservada para a arte/banner fornecida pelo usuário.
+      const footer=6+Math.max(mine.length,1);
+      ws.mergeCells(footer,1,footer,15);
+      ws.getCell(footer,1).value=ESPELHO_CONFIG.imagemUrl?'Banner institucional configurado separadamente.':'ÁREA RESERVADA PARA IMAGEM / CAMPANHA INSTITUCIONAL';
+      ws.getCell(footer,1).font={italic:true,size:10,color:{argb:'FF777777'}};
+      ws.getCell(footer,1).alignment={horizontal:'center',vertical:'middle'};
+      ws.getRow(footer).height=26;
+    });
+    const sum=wb.addWorksheet('Resumo geral');
+    sum.addRow(['RESUMO DA PROGRAMAÇÃO POR TÉCNICO']);
+    sum.mergeCells(1,1,1,6);
+    sum.getCell(1,1).font={bold:true,size:14,color:{argb:'FFFFFFFF'}};
+    sum.getCell(1,1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+main}};
+    sum.getCell(1,1).alignment={horizontal:'center'};
+    sum.addRow(['Ano',wk.year,'Semana',`S${String(wk.week).padStart(2,'0')}`,'Início',week.start]);
+    sum.addRow(['Técnico','Função','HH disponível','HH programado','Saldo HH','Atividades']);
+    db.techs.forEach(t=>{const mine=assignments.filter(a=>techIdsOf(a).includes(t.id));const used=Math.round(mine.reduce((s,a)=>s+techShare(a),0)*10)/10;sum.addRow([t.name,t.role||'',num(t.hours),used,Math.round((num(t.hours)-used)*10)/10,mine.length]);});
+    sum.columns=[{width:28},{width:24},{width:18},{width:18},{width:16},{width:16}];
+    sum.getRow(3).eachCell(c=>{c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE8E8E8'}};c.border=border;});
+    sum.eachRow((r,i)=>{if(i>=4)r.eachCell(c=>c.border=border);});
+    const buffer=await wb.xlsx.writeBuffer();
+    const blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`Espelhos_Tecnicos_PPCM_${wk.year}_S${String(wk.week).padStart(2,'0')}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  })().catch(err=>{console.error(err);alert('Não foi possível gerar os espelhos: '+err.message);});
+}
+$('exportTechMirrorBtn').addEventListener('click',exportTechMirrorsExcel);
+
+
+/* ===== Dashboard em imagem + e-mail da programação ===== */
+function areaOf(o){if(!o)return 'OUTROS';if(o.area)return String(o.area).toUpperCase();const code=String(o.location||'').split('-')[2];const c=(code||'').trim().toUpperCase();return c?(AREA_MAP[c]||c):'OUTROS'}
+function detectCat(col,text){const c=String(col||'').toUpperCase();for(const k of ['SHE','QUA','SOB'])if(c.includes(k))return k;const m=String(text||'').toUpperCase().match(/(^|[^A-Z])(SHE|QUA|SOB)([^A-Z]|$)/);return m?m[2]:''}
+function brDate(iso){return iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4)}
+function weekLabelRange(key){const d=weekDays(key);const f=iso=>iso.slice(8,10)+'/'+iso.slice(5,7);return `${f(d.start)} – ${f(d.end)}`}
+function greeting(){const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
+function weekStats(key){
+  const act=assignmentsFor(key).filter(a=>a.status!=='Cancelada');
+  const byArea={},cat={SHE:0,QUA:0,SOB:0},grid={};
+  act.forEach(a=>{
+    const o=orderById(a.orderId)||{};
+    const ar=areaOf(o);
+    byArea[ar]=(byArea[ar]||0)+1;
+    const c=a.category||o.category||'';
+    if(Object.prototype.hasOwnProperty.call(cat,c)){cat[c]++;grid[ar]=grid[ar]||{SHE:0,QUA:0,SOB:0};grid[ar][c]++}
+  });
+  return {total:act.length,byArea,cat,grid};
+}
+
+/* Imagem do dashboard (mesmo layout do e-mail de referência) */
+function drawDashboardCanvas(key){
+  const st=weekStats(key),wk=weekFromKey(key),wd=weekDays(key);
+  const W=1100,H=640,S=2;
+  const c=document.createElement('canvas');c.width=W*S;c.height=H*S;
+  const x=c.getContext('2d');x.scale(S,S);
+  const F=(w,sz)=>`${w} ${sz}px "Segoe UI",Arial,sans-serif`;
+  const NAVY='#203764',NAVY2='#142746';
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  x.fillStyle=NAVY2;x.fillRect(0,0,W,12);
+  // Título
+  x.fillStyle='#2b5cb8';x.fillRect(24,30,4,50);
+  x.textBaseline='alphabetic';x.textAlign='left';
+  x.fillStyle=NAVY2;x.font=F('bold',29);x.fillText('PROGRAMAÇÃO SEMANAL DA MANUTENÇÃO | PPCM',40,58);
+  x.fillStyle='#333';x.font=F('normal',13);x.fillText('Planeje, acompanhe e mantenha a operação sempre em movimento.',40,80);
+  [['SEGURANÇA','#18865b'],['PESSOAS','#2b5cb8'],['SAÚDE','#c63d42'],['QUALIDADE','#d78a12']].forEach((b,i)=>{
+    const cx=815+i*76;
+    x.fillStyle=b[1];x.beginPath();x.arc(cx,44,16,0,7);x.fill();
+    x.fillStyle='#fff';x.font=F('bold',15);x.textAlign='center';x.fillText(b[0][0],cx,50);
+    x.fillStyle=b[1];x.font=F('bold',9);x.fillText(b[0],cx,76);
+  });
+  // Faixa de indicadores
+  const ky=100,kh=76;
+  x.fillStyle=NAVY;x.fillRect(0,ky,290,kh);
+  x.fillStyle='#fff';x.textAlign='left';
+  x.font=F('bold',13);x.fillText('SEMANA',28,ky+30);
+  x.font=F('bold',36);x.fillText(String(wk.week),28,ky+66);
+  x.fillStyle='#ffffff55';x.fillRect(128,ky+14,1,kh-28);
+  x.fillStyle='#fff';x.font=F('bold',14);
+  x.fillText(brDate(wd.start)+' a',146,ky+36);x.fillText(brDate(wd.end),146,ky+58);
+  const cells=[['TOTAL DE ORDENS\nPROGRAMADAS',st.total,NAVY],['SHE\nCRÍTICO',st.cat.SHE,'#d62828'],['SOB\nCONTROLE',st.cat.SOB,'#1f6fd1'],['QUA\nQUALIDADE',st.cat.QUA,'#4caf50']];
+  cells.forEach((cl,i)=>{
+    const cx=300+i*200;
+    x.fillStyle='#f4f6fa';x.fillRect(cx,ky,196,kh);
+    x.fillStyle=cl[2];x.textAlign='left';x.font=F('bold',11);
+    cl[0].split('\n').forEach((t,j)=>x.fillText(t,cx+16,ky+30+j*14));
+    x.font=F('bold',32);x.textAlign='right';x.fillText(String(cl[1]),cx+184,ky+56);
+  });
+  // Gráficos
+  const areas=Object.keys(st.byArea).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  function panel(bx,title){
+    const by=196,bw=520,bh=424;
+    x.fillStyle=NAVY;x.beginPath();if(x.roundRect)x.roundRect(bx,by,bw-60,28,14);else x.rect(bx,by,bw-60,28);x.fill();
+    x.fillStyle='#fff';x.font=F('bold',11);x.textAlign='left';x.fillText(title,bx+18,by+18);
+    x.strokeStyle='#d5dbe6';x.lineWidth=1;x.strokeRect(bx+.5,by+36.5,bw-1,bh-37);
+    return {bx,by:by+36,bw,bh:bh-36};
+  }
+  function niceMax(n){const step=n<=10?2:n<=30?5:n<=100?10:20;return {step,max:Math.max(step,Math.ceil(n/step)*step)}}
+  function axes(p,maxV,step){
+    const px=p.bx+36,py=p.by+26,pw=p.bw-54,ph=p.bh-26-92;
+    x.strokeStyle='#e3e7ee';x.fillStyle='#555';x.font=F('normal',9);x.textAlign='right';x.lineWidth=1;
+    for(let v=0;v<=maxV;v+=step){const yy=py+ph-v/maxV*ph;x.beginPath();x.moveTo(px,yy);x.lineTo(px+pw,yy);x.stroke();x.fillText(String(v),px-6,yy+3)}
+    return {px,py,pw,ph};
+  }
+  function xlabel(txt,cx,ay){x.save();x.translate(cx,ay+12);x.rotate(-Math.PI/4);x.textAlign='right';x.fillStyle='#333';x.font=F('normal',10);x.fillText(txt,0,0);x.restore()}
+  function empty(p){x.fillStyle='#888';x.font=F('normal',13);x.textAlign='center';x.fillText('Sem atividades programadas nesta semana',p.bx+p.bw/2,p.by+p.bh/2)}
+
+  const p1=panel(20,'QUANTIDADE DE ORDENS PROGRAMADAS POR ÁREA');
+  if(!areas.length)empty(p1);
+  else{
+    const m=niceMax(Math.max(...areas.map(a=>st.byArea[a])));
+    const g=axes(p1,m.max,m.step),slot=g.pw/areas.length;
+    areas.forEach((a,i)=>{
+      const v=st.byArea[a],bw=Math.min(26,slot*.6),bx=g.px+i*slot+(slot-bw)/2,h=v/m.max*g.ph;
+      x.fillStyle=NAVY;x.fillRect(bx,g.py+g.ph-h,bw,h);
+      x.fillStyle='#333';x.font=F('normal',10);x.textAlign='center';x.fillText(String(v),bx+bw/2,g.py+g.ph-h-5);
+      xlabel(a,bx+bw/2+4,g.py+g.ph);
+    });
+  }
+
+  const p2=panel(560,'QUANTIDADE DE ORDENS PROGRAMADAS (SHE / QUA / SOB)');
+  const cols=[['SHE','#e02020'],['QUA','#7cc242'],['SOB','#1f6fd1']];
+  if(!areas.length)empty(p2);
+  else{
+    const mv=Math.max(0,...areas.map(a=>Math.max(...cols.map(cc=>((st.grid[a]||{})[cc[0]])||0))));
+    const m=niceMax(mv),g=axes(p2,m.max,m.step),slot=g.pw/areas.length,bw=Math.min(14,slot/3.4);
+    areas.forEach((a,i)=>{
+      const gx=g.px+i*slot+(slot-3*bw)/2;
+      cols.forEach((cc,j)=>{
+        const v=((st.grid[a]||{})[cc[0]])||0,h=v/m.max*g.ph,bx=gx+j*bw;
+        x.fillStyle=cc[1];x.fillRect(bx,g.py+g.ph-h,bw-1,h);
+        x.fillStyle='#333';x.font=F('normal',9);x.textAlign='center';x.fillText(String(v),bx+bw/2,g.py+g.ph-h-4);
+      });
+      xlabel(a,gx+1.5*bw+4,g.py+g.ph);
+    });
+    cols.forEach((cc,j)=>{
+      const lx=p2.bx+p2.bw/2-110+j*80,ly=p2.by+p2.bh-16;
+      x.fillStyle=cc[1];x.fillRect(lx,ly-8,10,10);
+      x.fillStyle='#333';x.font=F('normal',10);x.textAlign='left';x.fillText(cc[0],lx+15,ly+1);
+    });
+  }
+  return c;
+}
+
+/* Texto do e-mail */
+function datesText(dates){
+  const d=[...new Set(dates)].sort();
+  if(d.length===1)return brDate(d[0]);
+  const consecutive=d.every((v,i)=>i===0||addDays(d[i-1],1)===v);
+  if(consecutive&&d.length>2)return `${brDate(d[0])} à ${brDate(d[d.length-1])}`;
+  return d.map(brDate).join(' E ');
+}
+function resourceItems(key,r){
+  const map=new Map();
+  assignmentsFor(key).filter(a=>a.status!=='Cancelada'&&resList(a).includes(r)).forEach(a=>{
+    const o=orderById(a.orderId)||{};
+    const t=String(o.shortText||a.shortText||a.orderText||'').trim();
+    if(!map.has(t))map.set(t,[]);
+    map.get(t).push(a.date);
+  });
+  return [...map.entries()].map(([t,d])=>`${t} ${datesText(d)}`);
+}
+function mailAttachName(key){return `Programacao Semanal - Semana ${weekFromKey(key).week}.xlsx`}
+function buildEmailHtml(key,imgSrc,attachName){
+  const wk=weekFromKey(key).week;
+  const sec=RESOURCES.map(r=>{
+    const items=resourceItems(key,r);
+    const label=(r==='Tesourinha'||r==='Andaime')?r.toLowerCase():r;
+    return `<p style="margin:18px 0 6px"><b>📌 Atividades que envolvem ${esc(label)}</b></p><ul style="margin:0 0 0 20px">${items.length?items.map(i=>`<li style="margin:4px 0"><b>${esc(i)}</b></li>`).join(''):'<li><b>N/A</b></li>'}</ul>`;
+  }).join('');
+  return `<div style="font-family:Calibri,'Segoe UI',Arial,sans-serif;font-size:14px;color:#000">
+<p><b>${greeting()},</b></p>
+<p><b>Segue programação das atividades de Manutenção a serem realizadas durante a próxima semana ${wk} ( ${weekLabelRange(key)} )</b></p>
+${attachName?`<p><b>Planilha Para Consulta Programação Semanal:</b> <b style="color:#0563c1;text-decoration:underline">${esc(attachName)}</b> <span style="color:#666">(anexa a este e-mail)</span></p>`:''}
+${imgSrc?`<p><img src="${imgSrc}" alt="Dashboard da programação semanal" width="900" style="max-width:100%"></p>`:''}
+${sec}
+</div>`;
+}
+
+/* Modal, finalização e geração do e-mail */
+let mailState={img:'',key:''};
+function renderFinalBadge(){
+  const b=$('finalBadge');if(!b)return;
+  const f=db.finalized&&db.finalized[activeKey('prog')];
+  b.classList.toggle('hidden',!f);
+  if(f)b.textContent='Finalizada em '+new Date(f).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+}
+function markFinalized(key){db.finalized=db.finalized||{};db.finalized[key]=new Date().toISOString();renderFinalBadge()}
+function saveMailFields(){db.email={to:$('mailTo').value.trim(),cc:$('mailCc').value.trim()};markFinalized(mailState.key);save()}
+function refreshMailPreview(){const key=mailState.key;$('mailPreview').innerHTML=buildEmailHtml(key,mailState.img,$('mailAttach').checked?mailAttachName(key):'')}
+function openEmailModal(){
+  const key=activeKey('prog');
+  if(!assignmentsFor(key).some(a=>a.status!=='Cancelada')){alert('Não há atividades programadas nesta semana para enviar.');return}
+  mailState.key=key;
+  mailState.img=drawDashboardCanvas(key).toDataURL('image/png');
+  $('mailTo').value=db.email?.to||'';$('mailCc').value=db.email?.cc||'';
+  $('mailSubject').value=`Programação de Manutenção - Semana ${weekFromKey(key).week}`;
+  $('mailAttach').checked=true;
+  refreshMailPreview();
+  $('emailModal').classList.add('open');
+}
+function b64utf8(str){const bytes=new TextEncoder().encode(str);let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin)}
+function wrap76(t){return t.replace(/(.{76})/g,'$1\r\n')}
+function addrList(v){return String(v||'').split(/[;,]/).map(x=>x.trim()).filter(Boolean).join(', ')}
+function downloadBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function dataUrlToBlob(u){const p=u.split(',');const bin=atob(p[1]),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:'image/png'})}
+function buildEml(){
+  const key=mailState.key;
+  const subject=$('mailSubject').value.trim()||'Programação de Manutenção';
+  const attName=$('mailAttach').checked?mailAttachName(key):'';
+  const html='<html><head><meta charset="utf-8"></head><body>'+buildEmailHtml(key,'cid:dashppcm@ppcm',attName)+'</body></html>';
+  const png=mailState.img.split(',')[1];
+  const stamp=Date.now(),B1='----=_ppcm_mixed_'+stamp,B2='----=_ppcm_rel_'+stamp;
+  const to=addrList($('mailTo').value),cc=addrList($('mailCc').value);
+  const L=[];
+  if(to)L.push('To: '+to);
+  if(cc)L.push('Cc: '+cc);
+  L.push('Subject: =?UTF-8?B?'+b64utf8(subject)+'?=','X-Unsent: 1','MIME-Version: 1.0',`Content-Type: multipart/mixed; boundary="${B1}"`,'',
+    `--${B1}`,`Content-Type: multipart/related; boundary="${B2}"`,'',
+    `--${B2}`,'Content-Type: text/html; charset=UTF-8','Content-Transfer-Encoding: base64','',wrap76(b64utf8(html)),
+    `--${B2}`,'Content-Type: image/png; name="dashboard.png"','Content-Transfer-Encoding: base64','Content-ID: <dashppcm@ppcm>','Content-Disposition: inline; filename="dashboard.png"','',wrap76(png),
+    `--${B2}--`);
+  if(attName&&window.XLSX){
+    const r=exportProgrammingExcel(true);
+    if(r){
+      const b=XLSX.write(r.wb,{type:'base64',bookType:'xlsx'});
+      L.push(`--${B1}`,`Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; name="${attName}"`,'Content-Transfer-Encoding: base64',`Content-Disposition: attachment; filename="${attName}"`,'',wrap76(b));
+    }
+  }
+  L.push(`--${B1}--`,'');
+  return L.join('\r\n');
+}
+async function copyMailBody(){
+  const el=$('mailPreview');
+  try{
+    if(navigator.clipboard&&window.ClipboardItem){
+      await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob(['<html><body>'+el.innerHTML+'</body></html>'],{type:'text/html'}),'text/plain':new Blob([el.innerText],{type:'text/plain'})})]);
+      return true;
+    }
+  }catch(e){}
+  try{const r=document.createRange();r.selectNodeContents(el);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);const ok=document.execCommand('copy');sel.removeAllRanges();return ok}catch(e){return false}
+}
+const wkNum2=()=>String(weekFromKey(mailState.key).week).padStart(2,'0');
+$('openEmailBtn').addEventListener('click',openEmailModal);
+$('closeEmailBtn').addEventListener('click',()=>$('emailModal').classList.remove('open'));
+$('emailModal').addEventListener('click',e=>{if(e.target===$('emailModal'))$('emailModal').classList.remove('open')});
+$('mailAttach').addEventListener('change',refreshMailPreview);
+$('emlBtn').addEventListener('click',()=>{
+  saveMailFields();
+  downloadBlob(new Blob([buildEml()],{type:'message/rfc822'}),`Programacao_Manutencao_Semana_${wkNum2()}.eml`);
+  $('mailMsg').textContent='Arquivo .eml baixado. Abra-o (duplo clique): o Outlook mostra o rascunho pronto, com o dashboard no corpo e a planilha anexada. Se os destinatários estiverem vazios, preencha lá e envie.';
+});
+$('copyMailBtn').addEventListener('click',async()=>{
+  saveMailFields();
+  const ok=await copyMailBody();
+  const to=addrList($('mailTo').value).replace(/, /g,','),cc=addrList($('mailCc').value).replace(/, /g,',');
+  $('mailMsg').textContent=ok?'Corpo copiado. No e-mail que abrir, cole com Ctrl+V e anexe a planilha (botão "Planilha (.xlsx)").':'Não consegui copiar automaticamente. Selecione o texto da prévia acima, copie e cole no e-mail.';
+  location.href='mailto:'+to+'?subject='+encodeURIComponent($('mailSubject').value.trim())+(cc?'&cc='+encodeURIComponent(cc):'');
+});
+$('xlsxMailBtn').addEventListener('click',()=>exportProgrammingExcel(false));
+$('pngMailBtn').addEventListener('click',()=>downloadBlob(dataUrlToBlob(mailState.img),`Dashboard_Programacao_Semana_${wkNum2()}.png`));
+
+/* ===== Mapa anual de planos preventivos (52 semanas) ===== */
+const STRAT_DAYS={DIARIO:1,DIARIA:1,SEMANAL:7,QUINZENAL:15,MENSAL:30,BIMESTRAL:60,TRIMESTRAL:90,QUADRIMESTRAL:120,SEMESTRAL:180,ANUAL:365,BIENAL:730};
+let mapLimit=300;
+const todayIso=()=>isoDate(new Date());
+function diffDays(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000)}
+function fmtDM(iso){return iso?iso.slice(8,10)+'/'+iso.slice(5,7):''}
+function brDateOrDash(iso){return iso?brDate(iso):'—'}
+function parseDateAny(v){
+  let iso='';
+  if(v instanceof Date){if(!isNaN(v))iso=isoDate(v)}
+  else if(typeof v==='number'){if(v>20000&&v<80000)iso=new Date(Math.round((v-25569)*86400000)).toISOString().slice(0,10)}
+  else{
+    const s=String(v??'').trim();
+    let m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);
+    if(m){let y=+m[3];if(y<100)y+=2000;iso=`${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}
+    else{m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)iso=m[0]}
+  }
+  return iso&&+iso.slice(0,4)>=2000?iso:'';
+}
+function pick(row,aliases){
+  const keys=Object.keys(row).map(k=>[k,normalizeHeader(k)]);
+  for(const a of aliases){
+    const t=normalizeHeader(a);
+    let h=keys.find(k=>k[1]===t);
+    if(!h&&t.length>=4)h=keys.find(k=>k[1].startsWith(t));
+    if(h&&row[h[0]]!==''&&row[h[0]]!=null)return row[h[0]];
+  }
+  return '';
+}
+function keyPI(p,i){const n=s=>String(s??'').trim().replace(/^0+/,'');return n(p)+'|'+n(i)}
+const PER_UNIT={D:1,S:7,W:7,M:30.4375,A:365.25,Y:365.25};
+const CYCLE_OPTS=['1D','1S','15D','1M','2M','3M','4M','6M','1A','2A','3A','4A','6A','8A'];
+const wordIn=(t,k)=>new RegExp('(^|[^A-Z])'+k+'([^A-Z]|$)').test(t);
+function periodFrom(n,u,src){u=u==='Y'?'A':u==='W'?'S':u;const days=Math.round(n*PER_UNIT[u]);const months=u==='M'?n:u==='A'?n*12:(days>=28?Math.round(days/30.4375):0);return {days,months,code:n+u,src}}
+function parsePeriod(text,strategy,src){
+  const t=String(text||'').toUpperCase().trim();
+  if(/\d+\s*HS\b|\d+\s*HORAS/.test(t))return {kind:'HS',days:0,months:0,code:'HS',src:'contador'};
+  const m=t.match(/^\s*(\d{1,2})\s*([DSWMAY])\b/)||t.match(/[-\s](\d{1,2})\s*([DSWMAY])\s*$/)||t.match(/^(\d{1,2})([DSWMAY])$/);
+  if(m&&+m[1]>0)return periodFrom(+m[1],m[2],src||'texto');
+  for(const [k,n,u] of [['QUADRIMESTRAL',4,'M'],['BIMESTRAL',2,'M'],['TRIMESTRAL',3,'M'],['SEMESTRAL',6,'M'],['MENSAL',1,'M'],['BIENAL',2,'A'],['ANUAL',1,'A'],['QUINZENAL',15,'D'],['SEMANAL',1,'S'],['DIARIO',1,'D'],['DIARIA',1,'D']])if(wordIn(t,k))return periodFrom(n,u,src||'texto');
+  if(/ANO/.test(String(strategy||'').toUpperCase()))return periodFrom(1,'A','assumido (PM_ANO)');
+  return null;
+}
+function convertPlan(r,i){
+  const plan=String(pick(r,['Plano','Plano manut.'])).trim(),item=String(pick(r,['Item','Item manut.'])).trim();
+  if(!plan&&!item)return null;
+  const strategy=String(pick(r,['Estratégia','Estrategia'])).trim().toUpperCase();
+  const text=String(pick(r,['Texto breve','Texto item man.','Texto item','Descrição','Descricao'])).trim();
+  let days=num(pick(r,['Dias estrat.','Dias estrat']));
+  if(!(days>0))days=STRAT_DAYS[strategy.normalize('NFD').replace(/[̀-ͯ]/g,'')]||0;
+  const cyc=String(pick(r,['Ciclo','Periodicidade'])).trim();
+  const pr=cyc?parsePeriod(cyc,strategy,'planilha'):days>0?{days,months:days>=28?Math.round(days/30.4375):0,code:days+'D',src:'planilha'}:parsePeriod(text,strategy);
+  return {
+    id:'p_'+keyPI(plan,item),plan,item,strategy,
+    days:pr&&pr.days||0,perMonths:pr?pr.months:0,perCode:pr?pr.code:'',perSrc:pr?pr.src:'',kind:pr&&pr.kind==='HS'?'HS':'',
+    workCenter:String(pick(r,['Centro trab','Centro de trabalho','Centro trabalho'])).trim().toUpperCase(),
+    location:String(pick(r,['Local funcional','Local de instalação','Loc.instalação'])).trim(),
+    area:String(pick(r,['Denominação','Denominacao','Área','Area'])).trim(),
+    line:String(pick(r,['Linha'])).trim(),
+    text,
+    priority:String(pick(r,['Prioridade'])).trim(),
+    equip:String(pick(r,['Equip.','Equipamento'])).trim(),
+    crit:String(pick(r,['Critic','Criticidade'])).trim(),
+    lastOrder:String(pick(r,['Ultima OM','Última OM','Ultima ordem'])).trim(),
+    lastDate:parseDateAny(pick(r,['Ultima execução','Ultima execucao','Última execução'])),
+    offset:null,wk:0
+  };
+}
+const itemKey=p=>String(p.item??'').trim().replace(/^0+/,'');
+function hhInfo(p){if(p.hhManual!=null&&p.hhManual!=='')return {hh:num(p.hhManual),src:'manual'};const e=(db.itemHH||{})[itemKey(p)];return e?{hh:e.hh,src:`IW38 ordem ${e.order} (${fmt(e.dur)} h × ${fmt(e.num)} pessoa(s))`}:{hh:0,src:'sem HH'}}
+const hhOf=p=>hhInfo(p).hh;
+function buildItemHH(rows){
+  const by={};
+  rows.forEach(r=>{
+    const it=String(pick(r,['Item manut.','Item manutenção','Item de manutenção','Item'])).trim().replace(/^0+/,'');if(!it)return;
+    const dur=num(pick(r,['Duração normal','Duracao normal','Duração'])),n=num(pick(r,['Número','Numero','Nº pessoas','Pessoas']));
+    const ord=String(pick(r,['Ordem'])).trim(),date=parseDateAny(pick(r,['Data-base iníc.','Data-base inic.','Data-base início','Data-base fim']));
+    const o=((by[it]=by[it]||{})[ord]=by[it][ord]||{order:ord,date,dur:0,num:0,hh:0});
+    o.dur+=dur;o.num=Math.max(o.num,n);o.hh+=dur*(n||(dur>0?1:0));
+  });
+  const map={};
+  for(const it in by){const best=Object.values(by[it]).filter(o=>o.hh>0).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];if(best)map[it]={hh:Math.round(best.hh*100)/100,dur:best.dur,num:best.num,order:best.order,date:best.date}}
+  return map;
+}
+function setPlanCond(key,v){db.plans.filter(p=>gk(p)===key).forEach(p=>p.cond=v);save();renderMap()}
+function setPlanHH(id,v){const p=db.plans.find(x=>x.id===id);if(!p)return;p.hhManual=String(v).trim()===''?null:num(v);save();renderMap()}
+window.setPlanCond=setPlanCond;window.setPlanHH=setPlanHH;
+function inheritCycles(plans){
+  const by={};plans.forEach(p=>{if(p.plan&&p.days>0&&!p.kind)(by[p.plan]=by[p.plan]||new Map()).set(p.perCode,p)});
+  let n=0;plans.forEach(p=>{if(!(p.days>0)&&!p.kind&&p.plan&&by[p.plan]&&by[p.plan].size===1){const q=[...by[p.plan].values()][0];Object.assign(p,{days:q.days,perMonths:q.perMonths,perCode:q.perCode,perSrc:'herdado do plano'});n++}});
+  return n;
+}
+/* ===== Distribuição dos planos pelos meses (planos sem data de última execução) ===== */
+const gk=p=>p.plan?'P'+p.plan:'I'+p.item;
+const hashN=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
+const areaCode=p=>String(p.location||'').split('-')[2]||p.area||'OUTROS';
+function distributable(p){return !p.kind&&p.days>0&&!lastInfo(p).date}
+function spreadDate(y,m,wk){let d=`${y}-${String(m).padStart(2,'0')}-${String(1+7*(wk||0)).padStart(2,'0')}`;const dow=new Date(d+'T12:00:00').getDay();if(dow===6)d=addDays(d,2);else if(dow===0)d=addDays(d,1);return d}
+function distDates(p,y){
+  const B=db.distYear||y,list=[];
+  if(p.perMonths>=1){const P=Math.round(p.perMonths),o=p.offset||0;for(let m=1;m<=12;m++){const idx=(y-B)*12+m-1;if(((idx-o)%P+P)%P===0)list.push(spreadDate(y,m,p.wk))}}
+  else{const step=Math.max(1,p.days);let d=addDays(mondayOf(`${y}-01-04`),hashN(gk(p))%step);while(d<`${y}-01-01`)d=addDays(d,step);for(;d<=`${y}-12-31`;d=addDays(d,step))list.push(d)}
+  return list;
+}
+function groupMaxP(g){return Math.max(1,...g.map(p=>p.perMonths>=1?Math.round(p.perMonths):1))}
+function startLabel(idx){const B=db.distYear||new Date().getFullYear();return MESES[idx%12]+'/'+String(B+Math.floor(idx/12)).slice(2)}
+function distributePlans(keep){
+  if(!keep||!db.distYear)db.distYear=Number($('mapYear').value)||new Date().getFullYear();
+  const base=Array(12).fill(0),extra={},aBase={},aExtra={},wkL=Array.from({length:12},()=>[0,0,0,0]);
+  const groups=new Map();
+  db.plans.filter(distributable).forEach(p=>{const k=gk(p);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(p)});
+  const known=db.plans.map(hhOf).filter(v=>v>0).sort((a,b)=>a-b),med=known.length?known[Math.floor(known.length/2)]:1,Wt=p=>hhOf(p)||med;
+  function touched(g,o){const out=[];g.forEach(p=>{
+    if(!(p.perMonths>=1)){const n=Math.max(1,Math.round(30.4375/Math.max(1,p.days)))*Wt(p);for(let i=0;i<12;i++)out.push({i,n,cyc:true});return}
+    const P=Math.round(p.perMonths),cyc=12%P===0,lim=cyc?12:Math.max(60,P),w=Wt(p);
+    for(let i=0;i<lim;i++)if(((i-o)%P+P)%P===0)out.push({i,n:w,cyc});
+  });return out}
+  function apply(g,o,sg){const a=areaCode(g[0]);aBase[a]=aBase[a]||Array(12).fill(0);aExtra[a]=aExtra[a]||{};touched(g,o).forEach(t=>{if(t.cyc){base[t.i]+=t.n*sg;aBase[a][t.i]+=t.n*sg}else{extra[t.i]=(extra[t.i]||0)+t.n*sg;aExtra[a][t.i]=(aExtra[a][t.i]||0)+t.n*sg}})}
+  const tot=i=>base[i%12]+(extra[i]||0),atot=(a,i)=>((aBase[a]||[])[i%12]||0)+((aExtra[a]||{})[i]||0);
+  function setWeek(g,o){const ms=[...new Set(touched(g,o).filter(t=>t.i<12&&g.length).map(t=>t.i%12))];let best=0,bv=Infinity;for(let w=0;w<4;w++){const v=ms.reduce((s,m)=>s+wkL[m][w],0);if(v<bv){bv=v;best=w}}ms.forEach(m=>wkL[m][best]+=g.length);g.forEach(p=>{p.offset=o;p.wk=best})}
+  const todo=[];
+  groups.forEach(g=>{const fixed=g.find(p=>p.offset!=null);if(keep&&fixed){g.forEach(p=>{p.offset=fixed.offset;p.wk=fixed.wk||0});apply(g,fixed.offset,1);const ms=new Set(touched(g,fixed.offset).filter(t=>t.i<12).map(t=>t.i));ms.forEach(m=>wkL[m][fixed.wk||0]+=g.length)}else todo.push(g)});
+  todo.sort((a,b)=>touched(b,0).filter(t=>t.i<12).length-touched(a,0).filter(t=>t.i<12).length||groupMaxP(a)-groupMaxP(b));
+  todo.forEach(g=>{
+    const P=groupMaxP(g),H=Math.max(12,P),a=areaCode(g[0]);let best=0,bs=null;
+    if(P>1)for(let o=0;o<P;o++){apply(g,o,1);const ts=touched(g,o).filter(t=>t.i<H);const sc=[Math.max(...ts.map(t=>tot(t.i))),Math.max(...ts.map(t=>atot(a,t.i))),ts.reduce((s,t)=>s+tot(t.i),0)];apply(g,o,-1);if(!bs||sc[0]<bs[0]||(sc[0]===bs[0]&&(sc[1]<bs[1]||(sc[1]===bs[1]&&sc[2]<bs[2])))){bs=sc;best=o}}
+    apply(g,best,1);setWeek(g,best);
+  });
+  return groups.size;
+}
+function setPlanStart(key,o){db.plans.filter(p=>gk(p)===key).forEach(p=>p.offset=Number(o));save();renderMap()}
+function setPlanCycle(id,code){const p=db.plans.find(x=>x.id===id);if(!p||!code)return;const pr=parsePeriod(code,'','manual');if(!pr)return;Object.assign(p,{days:pr.days,perMonths:pr.months,perCode:pr.code,perSrc:'manual',kind:''});distributePlans(true);save();renderMap()}
+window.setPlanStart=setPlanStart;window.setPlanCycle=setPlanCycle;
+function buildLastExec(rows){
+  const t=todayIso(),map={};
+  rows.forEach(r=>{
+    const plan=pick(r,['Plano manutenção','Plano de manutenção','Plano']),item=pick(r,['Item de manutenção','Item manutenção','Item']);
+    const date=parseDateAny(pick(r,['Data-base fim','Data base fim','Fim base','Data fim']));
+    const ss=String(pick(r,['Status sistema'])).toUpperCase();if(ss&&!/ENTE|ENCE/.test(ss))return;
+    if(plan===''||item===''||!date||date>t)return;
+    const k=keyPI(plan,item);
+    if(!map[k]||date>map[k].date)map[k]={date,order:String(pick(r,['Ordem'])).trim()};
+  });
+  return map;
+}
+function lastInfo(p){
+  const e=db.lastExec&&db.lastExec[keyPI(p.plan,p.item)];
+  let d=p.lastDate||'',o=p.lastOrder||'';
+  if(e&&e.date&&(!d||e.date>=d)){d=e.date;o=e.order||o}
+  return {date:d,order:o};
+}
+/* Próxima = última execução + dias da estratégia. Vencida (OVERDUE) fica em vermelho na semana em que venceu;
+   as repetições seguintes são projetadas a partir de hoje, sempre somando os dias da estratégia. */
+function planRow(p,y,t,maxW){
+  const li=lastInfo(p);let status,next='',occ={},occM={};
+  const add=(d,od)=>{const w=isoWeek(d);if(w.year===y)(occ[w.week]=occ[w.week]||[]).push({d,od});if(+d.slice(0,4)===y){const m=+d.slice(5,7);(occM[m]=occM[m]||[]).push({d,od})}};
+  if(p.kind==='HS')status='POR CONTADOR';
+  else if(!(p.days>0))status='SEM CICLO';
+  else if(!li.date){
+    status=p.lastOrder?'DISTRIBUÍDO':'NÃO RODA';
+    const list=distDates(p,y);list.forEach(d=>add(d,false));
+    next=list.find(d=>d>=t)||list[0]||'';
+  }else{
+    next=addDays(li.date,p.days);
+    const over=next<t;status=over?'OVERDUE':'EM DIA';
+    const wEnd=addDays(weekStart(y,maxW),6),yEnd=`${y}-12-31`,endIso=wEnd>yEnd?wEnd:yEnd;
+    add(next,over);
+    let d=over?addDays(next,Math.ceil(diffDays(next,t)/p.days)*p.days):addDays(next,p.days);
+    for(;d<=endIso;d=addDays(d,p.days))add(d,false);
+  }
+  return {p,li,next,status,occ,occM};
+}
+const STATUS_RANK={'OVERDUE':0,'PENDENTE':0.5,'EM DIA':1,'DISTRIBUÍDO':2,'NÃO RODA':3,'SEM CICLO':4,'POR CONTADOR':5};
+function statusPill2(s){if(s==='PENDENTE')return '<span class="pill" style="background:#fde7c8;color:#9a5a05">PENDENTE</span>';const cls=s==='OVERDUE'?'p-corretiva':s==='EM DIA'?'p-done':s==='DISTRIBUÍDO'?'p-progress':s==='NÃO RODA'?'p-cancel':s==='POR CONTADOR'?'p-cancel':'p-backlog';return `<span class="pill ${cls}">${esc(s)}</span>`}
+function fillSelect(id,first,vals){const el=$(id),old=el.value;el.innerHTML=`<option value="">${first}</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');if(vals.includes(old))el.value=old}
+function mapData(){
+  const y=Number($('mapYear').value)||new Date().getFullYear(),t=todayIso(),maxW=isoWeek(`${y}-12-28`).week;
+  const execIdx={};db.assignments.forEach(a=>{if(a.status==='Cancelada')return;const k=a.planKey||(orderById(a.orderId)||{}).planKey;if(!k)return;(execIdx[k]=execIdx[k]||[]).push({d:a.date,st:a.status==='Concluída'?'ok':'prog',aid:a.id})});
+  const rows=db.plans.map(p=>{const r=planRow(p,y,t,maxW);r.track=planTrack(r,y,t,execIdx);if(r.track.pend&&!['SEM CICLO','POR CONTADOR'].includes(r.status))r.status='PENDENTE';return r});
+  const q=$('mapSearch').value.toLowerCase(),fs=$('mapStrat').value,fc=$('mapCenter').value,fst=$('mapStatus').value,fy=$('mapCycle').value;
+  const list=rows.filter(r=>(!q||[r.p.plan,r.p.item,r.p.text,r.p.location,r.p.area,r.li.order].join(' ').toLowerCase().includes(q))&&(!fs||r.p.strategy===fs)&&(!fc||r.p.workCenter===fc||areaCode(r.p)===fc)&&(!fst||r.status===fst)&&(!fy||r.p.perCode===fy))
+    .sort((a,b)=>STATUS_RANK[a.status]-STATUS_RANK[b.status]||String(a.next||'9999').localeCompare(String(b.next||'9999'))||String(a.p.plan).localeCompare(String(b.p.plan),'pt-BR',{numeric:true})||String(a.p.item).localeCompare(String(b.p.item),'pt-BR',{numeric:true}));
+  return {y,t,maxW,rows,list};
+}
+const MESES=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+const isMes=()=>(db.mapView||'mes')==='mes';
+const occOf=r=>isMes()?r.occM:r.occ;
+function mapCols(y,maxW,t){
+  if(isMes()){
+    const cur=+t.slice(0,4)===y?+t.slice(5,7):0;
+    return MESES.map((lab,i)=>{const m=i+1,s=`${y}-${String(m).padStart(2,'0')}-01`,e=addDays(m===12?`${y+1}-01-01`:`${y}-${String(m+1).padStart(2,'0')}-01`,-1);return {k:m,lab,sub:'',title:`${brDate(s)} a ${brDate(e)}`,cur:m===cur,click:`openMonthFromMap(${y},${m})`,cls:'yr-m'}});
+  }
+  const cw=isoWeek(t),curW=cw.year===y?cw.week:0;
+  return Array.from({length:maxW},(_,i)=>{const w=i+1,s=weekStart(y,w);return {k:w,lab:'S'+String(w).padStart(2,'0'),sub:fmtDM(s),title:`${brDate(s)} a ${brDate(addDays(s,6))}`,cur:w===curW,click:`openWeekFromMap(${y},${w})`,cls:'yr-w'}});
+}
+function mapTotals(list,cols){const tot={};list.forEach(r=>{if(isMes()&&r.track){for(const k in r.track.cells){const c=r.track.cells[k];tot[k]=(tot[k]||0)+c.plan+c.ok+c.okLate+c.prog+c.pend}}else{const oc=occOf(r);for(const k in oc)tot[k]=(tot[k]||0)+oc[k].length}});return cols.map(c=>tot[c.k]||0)}
+/* ===== Acompanhamento das execuções no mapa: realizado, programado e pendente que passa para o mês seguinte ===== */
+function planTrack(r,y,t,execIdx){
+  const p=r.p,ty=+t.slice(0,4),cur=ty===y?+t.slice(5,7):(ty>y?13:0);
+  const occ=[];for(const m in r.occM)r.occM[m].forEach(o=>occ.push({m:+m,d:o.d,used:null}));occ.sort((a,b)=>a.d.localeCompare(b.d));
+  const ex=(execIdx[keyPI(p.plan,p.item)]||[]).concat(((db.planDone||{})[p.id]||[]).map(d=>({d,st:'ok',man:true}))).filter(e=>e.d&&+e.d.slice(0,4)===y).sort((a,b)=>a.d.localeCompare(b.d));
+  const cells={},C=m=>cells[m]=cells[m]||{plan:0,ok:0,okLate:0,prog:0,pend:0,moved:0,man:0,info:[]};
+  ex.forEach(e=>{const em=+e.d.slice(5,7);const o=occ.find(x=>!x.used&&x.m<=em)||occ.find(x=>!x.used&&x.m===em+1);if(o)o.used=e});
+  let pend=0;
+  occ.forEach(o=>{
+    if(o.used){const em=+o.used.d.slice(5,7),st=o.used.st;
+      if(em>o.m){C(o.m).moved++;C(o.m).info.push(`previsto ${brDate(o.d)} → ${st==='ok'?'realizado':'programado'} em ${brDate(o.used.d)}`);C(em)[st==='ok'?'okLate':'prog']++}
+      else C(em)[st]++;
+      if(o.used.man)C(em).man++;
+      C(em).info.push(`${st==='ok'?'Realizado':'Programado'} ${brDate(o.used.d)}${o.used.man?' (marcado no mapa)':''}${em>o.m?` · era de ${MESES[o.m-1]}`:''}`);
+    }else if(o.m<cur){C(o.m).moved++;C(o.m).info.push(`previsto ${brDate(o.d)} · não realizado`);if(cur<=12){C(cur).pend++;C(cur).info.push(`Pendente de ${MESES[o.m-1]} (${brDate(o.d)})`)}pend++}
+    else{C(o.m).plan++;C(o.m).info.push(`Previsto ${brDate(o.d)}`)}
+  });
+  return {cells,pend};
+}
+function trackCell(r,col){
+  const c=r.track&&r.track.cells[col.k],cur=col.cur?' cur':'';
+  if(!c)return `<td class="yr-c ${col.cls}${cur}"></td>`;
+  const parts=[];
+  if(c.pend)parts.push('PEND'+(c.pend>1?'×'+c.pend:''));
+  if(c.prog)parts.push('PROG'+(c.prog>1?'×'+c.prog:''));
+  if(c.plan){const ds=r.occM[col.k]||[];parts.push(c.plan===1&&ds.length===1?fmtDM(ds[0].d):'×'+c.plan)}
+  if(c.ok||c.okLate)parts.push('OK'+(c.okLate?'↩':'')+((c.ok+c.okLate)>1?'×'+(c.ok+c.okLate):''));
+  if(!parts.length&&c.moved)parts.push('↪');
+  const cls=c.pend?'yr-pend':c.prog?'yr-prog':c.plan?'yr-on':(c.ok||c.okLate)?'yr-ok':'yr-moved';
+  const clk=(c.pend||c.plan||c.prog||c.man)&&distributable(r.p);
+  return `<td class="yr-c ${col.cls} ${cls}${cur}${clk?' clk':''}" title="${esc(c.info.join('\n'))}"${clk?` onclick="cellMenu(event,'${esc(r.p.id)}',${Number($('mapYear').value)},${col.k},${c.man?1:0})"`:''}>${parts.join(' ')}</td>`;
+}
+function closeCellMenu(){$('cellMenu').style.display='none'}
+function cellMenu(ev,id,y,m,man){
+  ev.stopPropagation();const p=db.plans.find(x=>x.id===id);if(!p)return;
+  const el=$('cellMenu');
+  el.innerHTML=`<div class="cm-t"><b>${esc(p.plan||'—')}/${esc(p.item)}</b> · ${MESES[m-1]}/${String(y).slice(2)}<br>${esc(p.text)}</div><button class="primary" onclick="programPlanOcc('${esc(id)}',${y},${m})">📅 Programar na semana</button><button class="light" onclick="markPlanDone('${esc(id)}',${y},${m})">✔ Marcar como realizado</button>${man?`<button class="danger" onclick="undoPlanDone('${esc(id)}',${y},${m})">↺ Desfazer realizado (mapa)</button>`:''}`;
+  el.style.display='block';
+  const x=Math.min(ev.clientX,innerWidth-260),yy=Math.min(ev.clientY,innerHeight-el.offsetHeight-10);el.style.left=x+'px';el.style.top=yy+'px';
+}
+function occTargetDate(y,m){const t=todayIso(),cm=`${y}-${String(m).padStart(2,'0')}`;let d=cm<=t.slice(0,7)?t:spreadDate(y,m,0);const dow=new Date(d+'T12:00:00').getDay();if(dow===6)d=addDays(d,2);else if(dow===0)d=addDays(d,1);return d}
+function programPlanOcc(id,y,m){
+  closeCellMenu();const p=db.plans.find(x=>x.id===id);if(!p)return;
+  const d=occTargetDate(y,m),oid='pl_'+p.id+'_'+y+'_'+m+'_'+Date.now().toString(36);
+  db.backlog.push({id:oid,order:'PL '+(p.plan||'-')+'/'+p.item,typeCode:'ZM03',priority:p.priority===''?999:num(p.priority),shortText:p.text,location:p.location,duration:1,people:1,hhTotal:1,area:'',category:detectCat('',p.text),planKey:keyPI(p.plan,p.item),fromPlan:true});
+  save();const w=isoWeek(d);openWeekFromMap(w.year,w.week);$('assignDate').value=d;selectOrder(oid);window.scrollTo({top:0,behavior:'smooth'});
+}
+function markPlanDone(id,y,m){
+  closeCellMenu();const v=prompt('Data de realização (dd/mm/aaaa):',brDate(occTargetDate(y,m)));if(v===null)return;
+  const d=parseDateAny(v);if(!d){alert('Data inválida.');return}
+  db.planDone=db.planDone||{};(db.planDone[id]=db.planDone[id]||[]).push(d);save();renderMap();
+}
+function undoPlanDone(id,y,m){
+  closeCellMenu();const pre=`${y}-${String(m).padStart(2,'0')}`;const arr=(db.planDone||{})[id]||[];const i=arr.findIndex(d=>d.startsWith(pre));if(i>=0){arr.splice(i,1);save();renderMap()}
+}
+window.cellMenu=cellMenu;window.programPlanOcc=programPlanOcc;window.markPlanDone=markPlanDone;window.undoPlanDone=undoPlanDone;
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#cellMenu'))closeCellMenu()});
+window.addEventListener('scroll',closeCellMenu,true);
+function renderMap(){
+  fillSelect('mapStrat','Todas as estratégias',[...new Map(db.plans.map(p=>[p.strategy,p.days])).entries()].sort((a,b)=>a[1]-b[1]).map(e=>e[0]).filter(Boolean));
+  const wcs=[...new Set(db.plans.map(p=>p.workCenter).filter(Boolean))];
+  fillSelect('mapCenter',wcs.length?'Todos os centros de trabalho':'Todas as áreas',(wcs.length?wcs:[...new Set(db.plans.map(areaCode))]).sort());
+  fillSelect('mapCycle','Todos os ciclos',[...new Map(db.plans.filter(p=>p.perCode).map(p=>[p.perCode,p.days||1e9])).entries()].sort((a,b)=>a[1]-b[1]).map(e=>e[0]));
+  const gmax={};db.plans.forEach(p=>{const k=gk(p),P=p.perMonths>=1?Math.round(p.perMonths):1;if(!gmax[k]||P>gmax[k])gmax[k]=P});
+  $('mapView').value=db.mapView||'mes';
+  const {y,t,maxW,rows,list}=mapData();
+  $('mapAct').textContent=rows.length;
+  $('mapHH').textContent=rows.filter(r=>r.status==='OVERDUE'||r.status==='PENDENTE').length;
+  $('mapFin').textContent=rows.filter(r=>['EM DIA','DISTRIBUÍDO','NÃO RODA'].includes(r.status)&&r.next&&r.next>=t&&diffDays(t,r.next)<=30).length;
+  $('mapAdh').textContent=rows.filter(r=>r.status==='NÃO RODA').length;
+  const cols=mapCols(y,maxW,t),tot=mapTotals(list,cols),mx=Math.max(1,...tot);
+  let h1=`<tr><th colspan="12" class="yr-lbl">Execuções previstas por ${isMes()?'mês':'semana'} (filtro atual)</th>`,h2='<tr><th class="c1">Plano</th><th class="c2">Item</th><th>Texto breve</th><th>Estratégia</th><th>Ciclo</th><th>Última execução</th><th>Ordem últ. exec.</th><th>Próxima execução</th><th>Status</th><th>Início (distrib.)</th><th>HH</th><th>Condição</th>';
+  cols.forEach((c,i)=>{
+    const v=tot[i],a=v?0.12+0.6*v/mx:0;
+    h1+=`<th class="yr-tot ${c.cls}${c.cur?' cur':''}"${!c.cur&&v?` style="background:rgba(32,55,100,${a.toFixed(2)});color:${a>0.45?'#fff':'#203764'}"`:''} title="${v} execução(ões) em ${c.lab}">${v||''}</th>`;
+    h2+=`<th class="${c.cls}${c.cur?' cur':''}" title="${c.title} · abrir programação" onclick="${c.click}">${c.lab}${c.sub?`<small>${c.sub}</small>`:''}</th>`;
+  });
+  renderHHChart(list,y,t);
+  const shown=list.slice(0,mapLimit);
+  const body=shown.map(r=>{
+    const oc=occOf(r);let c='';
+    if(isMes()&&r.track){cols.forEach(col=>{c+=trackCell(r,col)})}else
+    cols.forEach(col=>{
+      const o=oc[col.k],cur=col.cur?' cur':'';
+      if(!o){c+=`<td class="yr-c ${col.cls}${cur}"></td>`;return}
+      const od=o.some(x=>x.od),lab=o.length===1?fmtDM(o[0].d):'×'+o.length;
+      c+=`<td class="yr-c ${col.cls} ${od?'yr-od':'yr-on'}${cur}" title="${esc(o.slice(0,12).map(x=>brDate(x.d)).join(', '))}${o.length>12?' …':''}">${lab}</td>`;
+    });
+    return `<tr><td class="c1"><b>${esc(r.p.plan)}</b></td><td class="c2">${esc(r.p.item)}</td><td class="tx" title="${esc(r.p.location)}">${esc(r.p.text)}</td><td>${esc(r.p.strategy)}</td><td>${cycleCell(r)}</td><td>${brDateOrDash(r.li.date)}</td><td>${esc(r.li.order||'—')}</td><td>${r.status==='OVERDUE'?`<b style="color:var(--red)">${brDate(r.next)}</b>`:brDateOrDash(r.next)}</td><td>${statusPill2(r.status)}</td><td>${startCell(r,gmax)}</td><td>${hhCell(r)}</td><td>${condCell(r)}</td>${c}</tr>`;
+  }).join('');
+  $('mapTable').innerHTML=`<thead>${h1}</tr>${h2}</tr></thead><tbody>${body||`<tr><td colspan="${12+cols.length}" class="empty">${db.plans.length?'Nenhum plano encontrado com esse filtro.':'Importe a planilha de planos (e a IW38) para montar o mapa anual.'}</td></tr>`}</tbody>`;
+  $('mapNote').innerHTML=list.length?`Mostrando ${shown.length} de ${list.length} plano(s).${list.length>shown.length?` <button class="light" onclick="showAllMap()">Mostrar todos</button>`:''}`:'';
+}
+function hhCell(r){
+  const p=r.p;if(p.kind==='HS'||!(p.days>0))return '<span class="muted">—</span>';
+  const i=hhInfo(p);
+  return `<input type="number" min="0" step="0.5" value="${i.hh||''}" placeholder="?" title="${esc(i.src)} · digite para corrigir (vazio = volta ao da IW38)" style="width:64px;padding:4px 6px;${i.src==='manual'?'border-color:#d78a12;':''}${!i.hh?'background:#fff7dc;':''}" onchange="setPlanHH('${esc(p.id)}',this.value)">`;
+}
+function condCell(r){
+  const p=r.p,v=p.cond||'',bg=v==='P'?'#fde7c8':v==='R'?'#e0e8f7':'#fff';
+  return `<select style="width:auto;padding:4px 6px;background:${bg}" title="Condição do equipamento para executar o plano (vale para todos os itens do plano)" onchange="setPlanCond('${esc(gk(p))}',this.value)"><option value=""${!v?' selected':''}>—</option><option value="R"${v==='R'?' selected':''}>Rodando</option><option value="P"${v==='P'?' selected':''}>Parado</option></select>`;
+}
+function hhMonthly(list){
+  const R=Array(13).fill(0),P=Array(13).fill(0),N=Array(13).fill(0);let noHH=0,items=0;
+  list.forEach(r=>{if(!r.track||!(r.p.days>0)||r.p.kind)return;items++;const h=hhOf(r.p);if(!h){noHH++;return}const arr=r.p.cond==='P'?P:r.p.cond==='R'?R:N;for(const k in r.track.cells){const c=r.track.cells[k];arr[+k]+=(c.plan+c.ok+c.okLate+c.prog+c.pend)*h}});
+  return {R,P,N,noHH,items};
+}
+function renderHHChart(list,y,t){
+  const {R,P,N,noHH,items}=hhMonthly(list);
+  const tot=m=>R[m]+P[m]+N[m],tots=MESES.map((_,i)=>tot(i+1)),sum=tots.reduce((a,b)=>a+b,0);
+  const W=760,H=220,L=46,B=26,T=20,pw=W-L-8,ph=H-B-T;
+  const raw=Math.max(1,...tots),step=raw<=50?10:raw<=200?50:raw<=1000?200:raw<=5000?1000:2000,mx=Math.ceil(raw/step)*step;
+  const cur=+t.slice(0,4)===y?+t.slice(5,7):0,bw=pw/12*0.58,avg=sum/12;
+  const Y=v=>T+ph-v/mx*ph;
+  let g='';
+  for(let v=0;v<=mx;v+=step)g+=`<line x1="${L}" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" stroke="#edf0f5"/><text x="${L-6}" y="${Y(v)+3}" text-anchor="end" font-size="10" fill="#6d7788">${fmt(v)}</text>`;
+  MESES.forEach((lab,i)=>{
+    const m=i+1,x=L+pw/12*i+(pw/12-bw)/2;let yb=T+ph;
+    [[R[m],'#203764','Rodando'],[P[m],'#e8890c','Parado'],[N[m],'#c3cad6','Não definido']].forEach(([v,c,n])=>{if(!v)return;const h=v/mx*ph;yb-=h;g+=`<rect x="${x}" y="${yb}" width="${bw}" height="${Math.max(0,h-1)}" fill="${c}" rx="2"><title>${lab}: ${n} ${fmt(v)} HH</title></rect>`});
+    if(tots[i])g+=`<text x="${x+bw/2}" y="${yb-5}" text-anchor="middle" font-size="10" font-weight="700" fill="#203764">${fmt(tots[i])}</text>`;
+    g+=`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="10.5" ${m===cur?'font-weight="800" fill="#1d2637"':'fill="#6d7788"'}>${lab}</text>`;
+    if(m===cur)g+=`<rect x="${x-4}" y="${H-20}" width="${bw+8}" height="16" fill="none" stroke="#f2c811" stroke-width="2" rx="4"/>`;
+  });
+  if(sum)g+=`<line x1="${L}" x2="${W-8}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="#18865b" stroke-dasharray="4 4"/><text x="${W-10}" y="${Y(avg)-4}" text-anchor="end" font-size="10" fill="#18865b">média ${fmt(avg)} HH</text>`;
+  $('hhChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="HH por mês">${g}</svg>`;
+  const sr=R.reduce((a,b)=>a+b,0),sp=P.reduce((a,b)=>a+b,0),sn=N.reduce((a,b)=>a+b,0),pc=v=>sum?Math.round(v/sum*100):0;
+  const mxI=tots.indexOf(Math.max(...tots)),mnI=tots.indexOf(Math.min(...tots));
+  const row=(c,n,v)=>`<div style="display:flex;justify-content:space-between;gap:8px;margin:5px 0"><span><i class="dot" style="background:${c}"></i>${n}</span><b>${fmt(v)} HH · ${pc(v)}%</b></div>`;
+  $('hhSummary').innerHTML=`<div class="kpi-label">HH previsto em ${y}</div><div class="kpi-value" style="font-size:26px;margin:4px 0 8px">${fmt(sum)}</div>
+   <div style="display:flex;height:8px;border-radius:6px;overflow:hidden;background:#edf0f5;margin-bottom:8px"><div style="width:${pc(sr)}%;background:#203764"></div><div style="width:${pc(sp)}%;background:#e8890c"></div><div style="width:${pc(sn)}%;background:#c3cad6"></div></div>
+   ${row('#203764','Rodando',sr)}${row('#e8890c','Parado',sp)}${row('#c3cad6','Não definido',sn)}
+   <div class="muted" style="margin-top:8px;line-height:1.5">${sum?`Pico: <b>${MESES[mxI]}</b> ${fmt(tots[mxI])} HH · Vale: <b>${MESES[mnI]}</b> ${fmt(tots[mnI])} HH<br>`:''}${noHH?`<span style="color:var(--orange)">${noHH} de ${items} itens sem HH (contam 0)</span> — preencha na coluna HH ou atualize a IW38.`:items?'Todos os itens com HH.':''}</div>`;
+}
+function cycleCell(r){
+  const p=r.p;
+  if(r.status==='SEM CICLO')return `<select style="width:auto;padding:4px 6px" onchange="setPlanCycle('${esc(p.id)}',this.value)"><option value="">definir…</option>${CYCLE_OPTS.map(c=>`<option>${c}</option>`).join('')}</select>`;
+  if(p.kind==='HS')return '<span class="muted">horas</span>';
+  const flag=p.perSrc&&p.perSrc!=='texto'&&p.perSrc!=='planilha';
+  return `<span title="Origem do ciclo: ${esc(p.perSrc||'—')}">${esc(p.perCode||p.days+'D')}${flag?'<b style="color:var(--orange)">*</b>':''}</span>`;
+}
+function startCell(r,gmax){
+  const p=r.p;if(!distributable(p))return '<span class="muted">—</span>';
+  if(!(p.perMonths>=1))return '<span class="muted">contínuo</span>';
+  const k=gk(p),P=gmax[k]||1;if(P<=1)return '<span class="muted">todo mês</span>';
+  return `<select style="width:auto;padding:4px 6px" title="Mês da 1ª execução do plano ${esc(p.plan||'')} (vale para todos os itens dele)" onchange="setPlanStart('${esc(k)}',this.value)">${Array.from({length:P},(_,i)=>`<option value="${i}"${i===(p.offset||0)?' selected':''}>${startLabel(i)}</option>`).join('')}</select>`;
+}
+function openMonthFromMap(y,m){
+  const t=todayIso();let d=(+t.slice(0,4)===y&&+t.slice(5,7)===m)?t:`${y}-${String(m).padStart(2,'0')}-01`;
+  const dow=new Date(d+'T12:00:00').getDay();if(dow===6)d=addDays(d,2);else if(dow===0)d=addDays(d,1);
+  const w=isoWeek(d);openWeekFromMap(w.year,w.week);
+}
+window.openMonthFromMap=openMonthFromMap;
+function showAllMap(){mapLimit=1e9;renderMap()}
+function openWeekFromMap(y,w){$('progYear').value=String(y);fillWeeks('progYear','progWeek');$('progWeek').value=String(w);renderAll();showPage('programacao')}
+window.showAllMap=showAllMap;window.openWeekFromMap=openWeekFromMap;
+['mapYear','mapStrat','mapCycle','mapCenter','mapStatus'].forEach(id=>$(id).addEventListener('change',()=>{mapLimit=300;renderMap()}));
+$('mapView').addEventListener('change',()=>{db.mapView=$('mapView').value==='semana'?'semana':'mes';save();renderMap()});
+$('mapSearch').addEventListener('input',()=>{mapLimit=300;renderMap()});
+
+async function readSheets(file){
+  const out=[];
+  if(/\.csv$/i.test(file.name)){out.push({name:file.name,rows:parseCSV(await file.text())})}
+  else{
+    if(!window.XLSX)throw new Error('A biblioteca de leitura do Excel não carregou. Verifique a conexão e tente novamente, ou importe CSV.');
+    const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+    wb.SheetNames.forEach(n=>out.push({name:n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:''})}));
+  }
+  return out;
+}
+function sheetKind(rows){
+  if(!rows.length)return '';
+  const ks=Object.keys(rows[0]).map(normalizeHeader),has=p=>ks.some(k=>k.startsWith(p));
+  if(has('plano')&&has('item')&&(has('estrategia')||has('diasestrat')))return 'plans';
+  if(has('duracaonormal')&&has('numero')&&has('item'))return 'hh';
+  if(has('databasefim')&&has('ordem')&&has('plano'))return 'execs';
+  return '';
+}
+$('mapImportBtn').addEventListener('click',async()=>{
+  const files=[...$('mapFile').files];
+  if(!files.length){$('mapMsg').textContent='Selecione a planilha da IP18 (lista de itens de manutenção).';return}
+  try{
+    const cand=[];for(const f of files)for(const sh of await readSheets(f))if(sheetKind(sh.rows)==='plans')cand.push(sh);
+    if(!cand.length)throw new Error('Não reconheci a IP18. Colunas esperadas: Plano manut., Item manut., Texto item man., Estratégia (cabeçalho na primeira linha).');
+    const best=cand.find(s=>/plano/i.test(s.name))||cand.slice().sort((a,b)=>b.rows.length-a.rows.length)[0];
+    const plans=best.rows.map(convertPlan).filter(Boolean);
+    if(!plans.length)throw new Error('A aba de planos não tem linhas válidas.');
+    const seen=new Set();plans.forEach((p,i)=>{if(seen.has(p.id))p.id+='_'+i;seen.add(p.id)});
+    const had=db.plans.length;
+    if(had&&!confirm(`Atualizar a lista com ${plans.length} itens da IP18 (hoje: ${had})?\n\nO mês de início, a condição Parado/Rodando, o HH digitado, os ciclos definidos à mão e os realizados são mantidos. Itens novos são distribuídos nos meses com menos carga.`))return;
+    const inh=inheritCycles(plans);
+    const oldK=new Map(db.plans.map(p=>[keyPI(p.plan,p.item),p])),oldI=new Map(db.plans.map(p=>[itemKey(p),p]));
+    let kept=0;const done={};
+    plans.forEach(p=>{const o=oldK.get(keyPI(p.plan,p.item))||oldI.get(itemKey(p));if(!o)return;kept++;
+      if(o.perSrc==='manual'&&!(p.days>0))Object.assign(p,{days:o.days,perMonths:o.perMonths,perCode:o.perCode,perSrc:'manual',kind:''});
+      if(o.offset!=null&&o.perCode===p.perCode){p.offset=o.offset;p.wk=o.wk||0}
+      p.cond=o.cond||'';if(o.hhManual!=null)p.hhManual=o.hhManual;
+      if(db.planDone&&db.planDone[o.id])done[p.id]=db.planDone[o.id];
+    });
+    db.plans=plans;db.planDone=done;
+    const noDays=plans.filter(p=>!(p.days>0)&&!p.kind).length,hs=plans.filter(p=>p.kind==='HS').length,ass=plans.filter(p=>/assumido/.test(p.perSrc)).length;
+    const g=db.plans.some(distributable)?distributePlans(had>0):0;
+    save();renderMap();
+    $('mapMsg').textContent=`IP18 atualizada: ${plans.length} itens${had?` · ${kept} mantidos, ${plans.length-kept} novos, ${Math.max(0,had-kept)} saíram`:''}${ass?` · ${ass} PM_ANO sem código assumidos como 1A`:''}${inh?` · ${inh} com ciclo herdado do plano`:''}${noDays?` · ${noDays} SEM CICLO`:''}${hs?` · ${hs} por contador de horas`:''}${g?` · ${g} planos distribuídos (a partir de ${db.distYear})`:''}.`;
+  }catch(err){$('mapMsg').textContent='Erro na importação: '+err.message}
+});
+$('iw38ImportBtn').addEventListener('click',async()=>{
+  const files=[...$('iw38File').files];
+  if(!files.length){$('mapMsg').textContent='Selecione a planilha da IW38 com Item manut., Duração normal e Número.';return}
+  try{
+    const hhRows=[],execRows=[];
+    for(const f of files)for(const sh of await readSheets(f)){const k=sheetKind(sh.rows);if(k==='hh')hhRows.push(...sh.rows);else if(k==='execs')execRows.push(...sh.rows)}
+    if(!hhRows.length&&!execRows.length)throw new Error('Não reconheci a IW38. Para o HH: Ordem, Item manut., Duração normal e Número. Para última execução: Ordem, Plano, Item e Data-base fim.');
+    const msg=[];
+    if(hhRows.length){
+      db.itemHH=buildItemHH(hhRows);
+      const withHH=db.plans.filter(p=>p.days>0&&!p.kind&&hhOf(p)>0).length,tot=db.plans.filter(p=>p.days>0&&!p.kind).length;
+      msg.push(`HH carregado para ${Object.keys(db.itemHH).length} itens (última ordem com HH de cada item) · ${withHH} de ${tot} itens do mapa com HH`);
+    }
+    if(execRows.length){db.lastExec=buildLastExec(execRows);msg.push(`última execução (ordens encerradas) para ${Object.keys(db.lastExec).length} planos/itens`)}
+    save();
+    if(hhRows.length&&db.plans.some(distributable)&&confirm('HH atualizado. Redistribuir os planos pelos meses equilibrando o HH?\n\nOK = redistribuir (refaz os meses de início ajustados à mão)\nCancelar = manter a distribuição atual'))msg.push(`${distributePlans(false)} planos redistribuídos pelo HH`);
+    save();renderMap();$('mapMsg').textContent='IW38 importada: '+msg.join(' · ')+'.';
+  }catch(err){$('mapMsg').textContent='Erro na importação: '+err.message}
+});
+$('mapDistBtn').addEventListener('click',()=>{
+  if(!db.plans.some(distributable)){alert('Não há planos para distribuir (sem ciclo ou todos com data de última execução).');return}
+  if(!confirm(`Redistribuir todos os planos pelos meses a partir de ${$('mapYear').value}? Os ajustes manuais de mês de início serão refeitos.`))return;
+  const g=distributePlans(false);save();renderMap();$('mapMsg').textContent=`${g} planos redistribuídos a partir de ${db.distYear}.`;
+});
+$('mapClearBtn').addEventListener('click',()=>{
+  if(!confirm('Limpar os planos e as últimas execuções importadas?'))return;
+  db.plans=[];db.lastExec={};save();$('mapMsg').textContent='Planos limpos.';renderMap();
+});
+$('mapExportBtn').addEventListener('click',()=>{
+  if(!window.XLSX){alert('A biblioteca de Excel não carregou. Verifique a conexão com a internet e tente novamente.');return}
+  const d=mapData();
+  if(!d.list.length){alert('Não há planos para exportar. Importe os planos primeiro.');return}
+  const cols=mapCols(d.y,d.maxW,d.t);
+  const out=d.list.map(r=>{
+    const o={'Local funcional':r.p.location,'Área':r.p.area||areaCode(r.p),'Plano':r.p.plan,'Item':r.p.item,'Texto breve':r.p.text,'Estratégia':r.p.strategy,'Ciclo':r.p.perCode,'Origem do ciclo':r.p.perSrc,'Início (distribuição)':distributable(r.p)&&r.p.perMonths>=1?startLabel(r.p.offset||0):'','HH por execução':hhOf(r.p)||'','Origem do HH':hhInfo(r.p).src,'Condição':r.p.cond==='P'?'Parado':r.p.cond==='R'?'Rodando':'','Última execução':r.li.date?brDate(r.li.date):'','Ordem última execução':r.li.order||'','Próxima execução':r.next?brDate(r.next):'','Status':r.status};
+    const oc=occOf(r);cols.forEach(c=>{const x=oc[c.k];o[c.lab]=x?(x.length===1?fmtDM(x[0].d):x.length+'x'):''});
+    return o;
+  });
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(out),'Mapa anual');
+  const tot=mapTotals(d.list,cols);
+  const hm=hhMonthly(d.list);XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(cols.map((c,i)=>Object.assign({[isMes()?'Mês':'Semana']:c.lab,'Período':c.title,'Execuções previstas':tot[i]},isMes()?{'HH Rodando':Math.round(hm.R[c.k]*10)/10,'HH Parado':Math.round(hm.P[c.k]*10)/10,'HH Não definido':Math.round(hm.N[c.k]*10)/10,'HH total':Math.round((hm.R[c.k]+hm.P[c.k]+hm.N[c.k])*10)/10}:{}))),'Carga por '+(isMes()?'mês':'semana'));
+  XLSX.writeFile(wb,`Mapa_Anual_Preventivas_${d.y}_${isMes()?'mensal':'semanal'}.xlsx`);
+});
+$('topEmailBtn').addEventListener('click',openEmailModal);
+
+/* ===== Visão anual (cartões por semana) ===== */
+function annWeekData(y,w){
+  const key=`${y}-W${String(w).padStart(2,'0')}`;
+  const arr=assignmentsFor(key).filter(a=>a.status!=='Cancelada');
+  const hh=arr.reduce((s,a)=>s+num(a.hh),0),res={};
+  arr.forEach(a=>resList(a).forEach(r=>{res[r]=(res[r]||0)+1}));
+  const wd=weekDays(key);
+  return {key,w,n:arr.length,hh,res,adh:arr.length?adherence(key):null,fin:db.finalized&&db.finalized[key],start:wd.start,end:wd.end};
+}
+function annWeeks(y){const max=isoWeek(`${y}-12-28`).week;return Array.from({length:Math.min(max,53)},(_,i)=>annWeekData(y,i+1))}
+function renderAnnual(){
+  const y=Number($('annYear').value)||new Date().getFullYear();
+  const weeks=annWeeks(y),avail=availableHH(),cur=currentKey();
+  const totN=weeks.reduce((s,x)=>s+x.n,0),totHH=weeks.reduce((s,x)=>s+x.hh,0),fin=weeks.filter(x=>x.fin).length;
+  const withAct=weeks.filter(x=>x.adh!==null);
+  const avgAdh=withAct.length?withAct.reduce((s,x)=>s+x.adh,0)/withAct.length:0;
+  $('annAct').textContent=totN;$('annHH').textContent=fmt(totHH);$('annFin').textContent=`${fin} / ${weeks.length}`;$('annAdh').textContent=Math.round(avgAdh)+'%';
+  const f=iso=>iso.slice(8,10)+'/'+iso.slice(5,7);
+  $('annGrid').innerHTML=weeks.map(x=>{
+    const cls=x.fin?'done':x.n?'prog':'';
+    const status=x.fin?'<span class="pill p-done">Finalizada</span>':x.n?'<span class="pill p-progress">Programada</span>':'<span class="pill p-cancel">Vazia</span>';
+    const pct=avail?Math.min(100,x.hh/avail*100):0;
+    const chips=Object.entries(x.res).map(([r,n])=>`<span class="pill p-res">${esc(r)} ${n}</span>`).join('');
+    return `<div class="wk-card ${cls} ${x.key===cur?'now':''}" onclick="openWeekFromMap(${y},${x.w})" title="Abrir a programação da semana ${x.w}"><div class="wk-top"><b class="wk-n">S${String(x.w).padStart(2,'0')}</b>${status}</div><div class="wk-rng">${f(x.start)} – ${f(x.end)}</div><div class="wk-big">${x.n} <span class="wk-meta">atividade${x.n===1?'':'s'}</span></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:var(--yellow)"></div></div><div class="wk-meta">${fmt(x.hh)} HH${avail?` de ${fmt(avail)} disp.`:''}${x.adh!==null?` · aderência ${Math.round(x.adh)}%`:''}</div><div>${chips}</div></div>`;
+  }).join('');
+}
+$('annYear').addEventListener('change',renderAnnual);
+$('annExportBtn').addEventListener('click',()=>{
+  if(!window.XLSX){alert('A biblioteca de Excel não carregou. Verifique a conexão com a internet e tente novamente.');return}
+  const y=Number($('annYear').value)||new Date().getFullYear();
+  const rows=annWeeks(y).map(x=>{
+    const o={'Semana':`S${String(x.w).padStart(2,'0')}`,'Início':x.start,'Fim':x.end,'Atividades':x.n,'HH programado':x.hh,'Aderência (%)':x.adh===null?'':Math.round(x.adh),'Finalizada':x.fin?'Sim':'Não'};
+    RESOURCES.forEach(r=>{o[r]=x.res[r]||0});
+    return o;
+  });
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Visão anual');
+  XLSX.writeFile(wb,`Visao_Anual_PPCM_${y}.xlsx`);
+});
+
+/* ===== Pesquisa de ordens e vários técnicos por atividade ===== */
+const normS=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+let _skRef=null,_sk=new Map(),orderType='',hhTouched=false,orderActive=0,orderShown=[];
+function skey(b){
+  if(_skRef!==db.backlog){_skRef=db.backlog;_sk=new Map()}
+  let k=_sk.get(b.id);
+  if(k===undefined){k=normS([b.order,b.shortText,b.location,b.typeCode,typeLabel(b.typeCode),b.category,'p'+(b.priority===999?'':b.priority)].join(' '));_sk.set(b.id,k)}
+  return k;
+}
+function hl(text,tokens){
+  const t=String(text??'');
+  if(!tokens.length)return esc(t);
+  const n=normS(t);
+  if(n.length!==t.length)return esc(t);
+  const mark=new Array(t.length).fill(false);
+  tokens.forEach(k=>{if(!k)return;let i=n.indexOf(k);while(i>=0){for(let j=i;j<i+k.length;j++)mark[j]=true;i=n.indexOf(k,i+k.length)}});
+  let out='',open=false;
+  for(let i=0;i<t.length;i++){
+    if(mark[i]&&!open){out+='<mark>';open=true}
+    if(!mark[i]&&open){out+='</mark>';open=false}
+    out+=esc(t[i]);
+  }
+  return open?out+'</mark>':out;
+}
+function searchOrders(){
+  const tokens=normS($('orderSearch').value).trim().split(/\s+/).filter(Boolean),pr=$('orderPrio').value,open=backlogOpen();
+  const list=open.filter(b=>(!orderType||b.typeCode===orderType)&&(pr===''||String(b.priority)===pr)&&tokens.every(t=>skey(b).includes(t)));
+  const sc=b=>{const o=normS(b.order);return tokens.some(t=>o===t)?0:tokens.some(t=>o.startsWith(t))?1:2};
+  list.sort((a,b)=>sc(a)-sc(b)||a.priority-b.priority||String(a.order).localeCompare(String(b.order),'pt-BR',{numeric:true}));
+  return {open,list,tokens};
+}
+function renderOrderResults(){
+  if(!$('orderResults'))return;
+  const sel=$('assignOrder').value;
+  if(sel&&!backlogOpen().some(b=>b.id===sel))clearOrder(true);
+  const {open,list,tokens}=searchOrders();
+  orderShown=list.slice(0,60);
+  if(orderActive>=orderShown.length)orderActive=0;
+  $('orderResults').innerHTML=orderShown.length?orderShown.map((b,i)=>`<div class="ord-item${i===orderActive?' act':''}" data-id="${esc(b.id)}"><div class="l1"><b>${hl(b.order,tokens)}</b>${typePill(b.typeCode)}<span class="pill p-backlog">P${b.priority===999?'—':b.priority}</span><span class="muted">${fmt(b.hhTotal)} HH</span></div><div class="l2">${hl(b.shortText,tokens)}</div><div class="l3">${hl(b.location,tokens)}</div></div>`).join(''):`<div class="empty" style="padding:16px">${db.backlog.length?'Nenhuma ordem encontrada. Tente outras palavras ou limpe os filtros.':'Importe o backlog na aba Backlog de ordens.'}</div>`;
+  $('orderCount').textContent=db.backlog.length?`${list.length} de ${open.length} ordem(ns) em aberto${list.length>orderShown.length?` · mostrando as ${orderShown.length} primeiras, refine a busca`:''}`:'';
+}
+function fillOrderOptions(){renderOrderResults()}
+function selectedTechIds(){return [...document.querySelectorAll('#assignTechs input:checked')].map(i=>i.value)}
+function updateHH(){
+  const o=orderById($('assignOrder').value),n=selectedTechIds().length;
+  if(!o){$('hhHint').textContent=n>1?`${n} técnicos selecionados.`:'';return}
+  if(!hhTouched)$('assignHH').value=(n>=2&&o.duration>0)?o.duration*n:(o.hhTotal>0?o.hhTotal:'');
+  const hh=num($('assignHH').value);
+  $('hhHint').textContent=n>=2?`${n} técnicos: o HH total é dividido igualmente (${fmt(hh/n)} HH para cada). A ordem pede ${fmt(o.people)} pessoa(s).`:(n===1&&o.people>1?`A ordem pede ${fmt(o.people)} pessoas; marque mais técnicos se for o caso.`:'');
+}
+function selectOrder(id){
+  const o=orderById(id);if(!o)return;
+  $('assignOrder').value=id;$('assignCat').value=o.category||'';hhTouched=false;
+  $('orderSelected').innerHTML=`<div><b>${esc(o.order)}</b> ${typePill(o.typeCode)} <span class="pill p-backlog">P${o.priority===999?'—':o.priority}</span><div style="margin-top:4px">${esc(o.shortText)}</div><div class="muted small">${esc(o.location)} · ${fmt(o.duration)} h × ${fmt(o.people)} pessoa(s) = ${fmt(o.hhTotal)} HH</div></div><button type="button" class="light" id="changeOrderBtn">Trocar ordem</button>`;
+  $('orderSelected').classList.remove('hidden');$('orderPicker').classList.add('hidden');
+  updateHH();
+}
+function clearOrder(silent){
+  $('assignOrder').value='';hhTouched=false;
+  $('orderSelected').classList.add('hidden');$('orderPicker').classList.remove('hidden');
+  if(!silent){const f=$('orderSearch');if(f.focus)f.focus()}
+  updateHH();
+}
+window.selectOrder=selectOrder;
+$('orderSearch').addEventListener('input',()=>{orderActive=0;renderOrderResults()});
+$('orderPrio').addEventListener('change',()=>{orderActive=0;renderOrderResults()});
+$('orderTypeChips').addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('.chipbtn');if(!b)return;
+  orderType=b.dataset.t||'';
+  $('orderTypeChips').querySelectorAll('.chipbtn').forEach(x=>x.classList.toggle('on',x===b));
+  orderActive=0;renderOrderResults();
+});
+$('orderResults').addEventListener('click',e=>{const it=e.target.closest&&e.target.closest('.ord-item');if(it)selectOrder(it.dataset.id)});
+$('orderSearch').addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();
+    if(!orderShown.length)return;
+    orderActive=(orderActive+(e.key==='ArrowDown'?1:-1)+orderShown.length)%orderShown.length;
+    renderOrderResults();
+    const el=$('orderResults').querySelector('.ord-item.act');if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'});
+  }else if(e.key==='Enter'){
+    e.preventDefault();
+    if(orderShown[orderActive])selectOrder(orderShown[orderActive].id);
+  }else if(e.key==='Escape'){
+    $('orderSearch').value='';orderActive=0;renderOrderResults();
+  }
+});
+$('orderSelected').addEventListener('click',e=>{if(e.target.id==='changeOrderBtn')clearOrder(false)});
+$('assignTechs').addEventListener('change',updateHH);
+$('assignHH').addEventListener('input',()=>{hhTouched=true;updateHH()});
+
+/* ===== Jornada, equipe padrão e filtro de técnicos ===== */
+const DEFAULT_ROSTER=[["1 TURNO P.A", "ALMIR CRUZ", "ELETROMECANICO"], ["1 TURNO P.A", "CLAUDIO RODRIGUES", "ELETROMECANICO"], ["1 TURNO P.A", "DEIVID BRITO", "ELETROMECANICO 2"], ["1 TURNO P.A", "EDISON FERRAZ", "MECANICO"], ["1 TURNO P.B", "ALEX RABELO", "MECANICO"], ["1 TURNO P.B", "ANSELMO LIBERATO", "MECANICO"], ["1 TURNO P.B", "CHARLEY MARTINS", "ELETROMECANICO 2"], ["1 TURNO P.B", "CRISTIAN HERNANDES", "ELETROMECANICO"], ["1 TURNO P.B", "DOUGLAS ARAÚJO", "MECANICO"], ["1 TURNO P.B", "DOUGLAS RODRIGO", "MECANICO"], ["1 TURNO P.B", "ITALO PINHEIRO", "ELETROMECANICO"], ["1 TURNO P.B", "JHONATAN M.", "MECANICO"], ["1 TURNO P.B", "JOÃO SILVA", "ELETROMECANICO"], ["1 TURNO P.B", "LEONARDO OLIVEIRA", "ELETROMECANICO 2"], ["1 TURNO P.B", "MARCELO OLIVEIRA", "ELETROMECANICO"], ["1 TURNO P.B", "MATEUS AUGUSTO", "ELETROMECANICO"], ["1 TURNO P.B", "GUILHERME NASCIMENTO", "ELETROMECANICO"], ["1 TURNO P.B", "THOMÁS ALMEIDA", "MECANICO"], ["1 TURNO P.B", "WILLIAN OLIVEIRA", "ELETROMECANICO"], ["1 TURNO P.B", "JHON", "MECANICO"], ["1 TURNO P.B", "CLÉCIO NAZIAZENO", "ELETROMECANICO"], ["2 TURNO", "BRYAN LUIZ", "ELETROMECANICO"], ["2 TURNO", "RAFAEL JOSÉ", "ELETROMECANICO"], ["2 TURNO", "ROBSON WILLIAN", "ELETROMECANICO"], ["2 TURNO", "RUBENS MENDES", "ELETROMECANICO"], ["2 TURNO", "SALATIEL AMBROSIO", "ELETROMECANICO"], ["2 TURNO", "DANILO COSTA", "MECANICO"], ["2 TURNO", "ALDINEI TAVARES", "ELETROMECANICO"], ["3 TURNO", "CEZAR PRIMO", "ELETROMECANICO"], ["3 TURNO", "DIOGENES LEITE", "MECANICO"], ["3 TURNO", "JOÃO PEDRO", "MECANICO"], ["3 TURNO", "DANILO PEREIRA", "ELETROMECANICO"], ["3 TURNO", "ADRIANO JUBAIR", "MECANICO"], ["3 TURNO", "GILMAR ALVES", "MECANICO"], ["3 TURNO", "EDSILSON PEREIRA", "MECANICO"], ["3 TURNO", "GIOVANE QUEIROZ", "ELETROMECANICO"], ["3 TURNO", "LUIZ EDUARDO", "ELETROMECANICO"], ["3 TURNO", "SANDRO SOTO", "MECANICO"], ["3 TURNO", "CARLOS SANTOS", "ELETROMECANICO"], ["3 TURNO", "WEMERSON PRESTES", "MECANICO"], ["CIVIL", "ALEXANDRE FERREIRA", "TECNICO DE CIVIL"], ["CIVIL", "FABIO CAETANO", "TECNICO DE CIVIL"], ["CIVIL", "JEFFELER KIMBERLY", "TECNICO DE CIVIL"], ["CIVIL", "JOSE ELIAS", "TECNICO DE CIVIL"], ["CIVIL", "PAULO SANTOS", "TECNICO DE CIVIL"], ["CIVIL", "RAFAEL FERNANDES", "TECNICO DE CIVIL"], ["CIVIL", "REGINALDO MEDROTE", "TECNICO DE CIVIL"], ["CIVIL", "RODRIGO APARECIDO", "TECNICO DE CIVIL"], ["CIVIL", "VALDEMIR JESUS", "TECNICO DE CIVIL"], ["LUBRIN", "PAULO HENRIQUE", "LUBRIFICAÇÃO"], ["UTILIDADES", "EDSON JUNIOR", "MECANICO"], ["UTILIDADES", "HIGOR SAKAE", "ELETROMECANICO"], ["UTILIDADES", "JOSÉ DONIZETE", "TECNICO DE UTILIDADES"], ["UTILIDADES", "LEONARDO ROSA", "MECANICO"], ["UTILIDADES", "MARCELO TEIXEIRA", "MECANICO"], ["UTILIDADES", "RODRIGO AMARAL", "MECANICO"], ["UTILIDADES", "GABRIEL BATISTA", "ELETROMECANICO"]];
+function toMin(h){const m=String(h||'').match(/^(\d{1,2}):(\d{2})/);return m?(+m[1]*60+ +m[2]):0}
+function jornadaDia(){const j=db.jornada||JORNADA_DEF;return Math.max(0,(toMin(j.end)-toMin(j.start))/60-num(j.pause))}
+function weeklyHH(){const j=db.jornada||JORNADA_DEF;return Math.round(jornadaDia()*5*num(j.pct)/100*100)/100}
+function renderJornada(){
+  const j=db.jornada||JORNADA_DEF;
+  $('jStart').value=j.start;$('jEnd').value=j.end;$('jPause').value=j.pause;$('jPct').value=j.pct;
+  $('jInfo').textContent=`Jornada de ${fmt(jornadaDia())} h por dia × 5 dias (segunda a sexta) = ${fmt(jornadaDia()*5)} h por semana · ${fmt(j.pct)}% programável = ${fmt(weeklyHH())} HH por técnico.`;
+  if(!$('techHours').value)$('techHours').value=weeklyHH();
+}
+$('jSaveBtn').addEventListener('click',()=>{
+  const j={start:$('jStart').value,end:$('jEnd').value,pause:num($('jPause').value),pct:num($('jPct').value)};
+  if(!j.start||!j.end||toMin(j.end)<=toMin(j.start)){alert('Informe um início e um fim válidos (o fim deve ser depois do início).');return}
+  if(!(j.pct>0&&j.pct<=100)){alert('O percentual programável deve ficar entre 1 e 100.');return}
+  if(j.pause<0||(toMin(j.end)-toMin(j.start))/60-j.pause<=0){alert('A pausa não pode ser maior que a jornada.');return}
+  db.jornada=j;db.techs.forEach(t=>{t.hours=weeklyHH()});save();$('techHours').value=weeklyHH();renderAll();renderJornada();
+});
+function importRoster(list){
+  let added=0,skipped=0;const have=new Set(db.techs.map(t=>normS(t.name)));
+  list.forEach(r=>{
+    const g=String(r[0]||'').trim(),n=String(r[1]||'').trim(),f=String(r[2]||'').trim();
+    if(!n)return;
+    const k=normS(n);
+    if(have.has(k)){skipped++;return}
+    have.add(k);db.techs.push({id:crypto.randomUUID(),name:n,role:f||'Técnico',group:g,hours:weeklyHH()});added++;
+  });
+  return {added,skipped};
+}
+function parseRosterText(t){
+  return String(t||'').split(/\r?\n/).filter(l=>l.trim()).map(l=>{
+    let p=l.split('\t');if(p.length<2)p=l.split(/\s{2,}|;/);
+    p=p.map(x=>x.trim()).filter(x=>x!=='');
+    return p.length>=3?[p[0],p[1],p.slice(2).join(' ')]:p.length===2?['',p[0],p[1]]:null;
+  }).filter(Boolean);
+}
+function seedRoster(){
+  if(db.seeded)return;
+  if(!db.techs.length){importRoster(DEFAULT_ROSTER);db.seeded=true;save()}
+}
+$('rosterDefaultBtn').addEventListener('click',()=>{
+  const r=importRoster(DEFAULT_ROSTER);db.seeded=true;save();renderAll();
+  $('rosterMsg').textContent=`Equipe padrão carregada: ${r.added} técnico(s) novo(s)${r.skipped?` · ${r.skipped} já cadastrado(s) ignorado(s)`:''}.`;
+});
+$('rosterImportBtn').addEventListener('click',()=>{
+  const list=parseRosterText($('rosterText').value);
+  if(!list.length){$('rosterMsg').textContent='Cole a lista primeiro (Grupo, Nome e Função separados por tab, ou Nome e Função).';return}
+  const r=importRoster(list);save();renderAll();$('rosterText').value='';
+  $('rosterMsg').textContent=`Importação concluída: ${r.added} técnico(s) novo(s)${r.skipped?` · ${r.skipped} já cadastrado(s) ignorado(s)`:''}.`;
+});
+$('tbSearch').addEventListener('input',renderTechs);
+$('tbGroup').addEventListener('change',renderTechs);
+function applyTechFilter(){
+  const box=$('assignTechs');
+  const q=normS($('techSearch').value).trim().split(/\s+/).filter(Boolean),g=$('techGroupFilter').value;
+  box.querySelectorAll('.tgrp').forEach(grp=>{
+    let vis=0;
+    grp.querySelectorAll('label.chk').forEach(l=>{
+      const ok=(!g||grp.dataset.g===g)&&q.every(w=>(l.dataset.n||'').includes(w));
+      l.classList.toggle('hidden',!ok);if(ok)vis++;
+    });
+    grp.classList.toggle('hidden',!vis);
+  });
+  const n=selectedTechIds().length;
+  $('techSelCount').textContent=n?`${n} selecionado(s)`:'';
+}
+$('techSearch').addEventListener('input',applyTechFilter);
+$('techGroupFilter').addEventListener('change',applyTechFilter);
+$('assignTechs').addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-all]');if(!b)return;
+  const grp=b.closest('.tgrp');
+  const boxes=[...grp.querySelectorAll('label.chk:not(.hidden) input')];
+  const all=boxes.length&&boxes.every(i=>i.checked);
+  boxes.forEach(i=>{i.checked=!all});
+  applyTechFilter();updateHH();
+});
+$('assignTechs').addEventListener('change',applyTechFilter);
+
+function init(){load();seedRoster();fillResourceControls();renderJornada();$('currentDate').textContent=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});fillYears();['dash','prog','adh'].forEach(p=>fillWeeks(p+'Year',p+'Week'));const key=activeKey('prog');$('assignDate').value=weekDays(key).start;renderAll()}
+init();
+</script>
+</body>
+</html>
