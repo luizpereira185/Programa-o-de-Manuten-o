@@ -24,6 +24,9 @@ textarea{width:100%;border:1px solid #d9dfe9;background:#fff;padding:10px 11px;b
 .tech-box{max-height:340px;padding:0}.tech-box .tgrp{margin:0}.tech-box .tgrp-t{position:sticky;top:0;z-index:1;background:#f0f3f8;padding:7px 10px;margin:0;border-bottom:1px solid var(--line)}.tech-box .checks{display:block;min-height:0}.tech-box label.trow{border:0;border-bottom:1px solid #f0f2f6;border-radius:0;background:transparent;display:grid;grid-template-columns:22px 1fr 150px 92px;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #f0f2f6;font-size:12px;cursor:pointer}.tech-box label.trow:hover{background:#f6f8fc}.tech-box label.trow:has(input:checked){background:#eaf1fc;font-weight:700}.tech-box label.trow input{width:auto;margin:0}.tech-box .trole{color:var(--muted);font-weight:500}.tech-box .thh{text-align:right;font-weight:600;color:var(--navy)}.tech-box .thh.neg{color:var(--red)}.tech-box .thead{display:grid;grid-template-columns:22px 1fr 150px 92px;gap:8px;padding:6px 10px;font-size:10px;font-weight:800;color:#4e5a6c;text-transform:uppercase;letter-spacing:.4px;background:#fff;border-bottom:2px solid var(--line);position:sticky;top:0;z-index:2}.tech-box .tgrp-t{top:28px}
 .wk-ord{width:96px;padding:4px 6px;font-size:11px}
 .yr-table thead tr.cf-row th{top:56px;background:#f7f9fc;padding:4px 4px;height:auto}.yr-table thead tr.cf-row input,.yr-table thead tr.cf-row select{width:100%;min-width:58px;padding:4px 6px;font-size:11px;font-weight:500;border-radius:6px}.yr-table thead tr.cf-row th:nth-child(3) input{min-width:150px}
+.res-box summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px}.res-box summary::-webkit-details-marker{display:none}.res-caret{display:inline-block;transition:transform .15s;color:var(--navy);font-size:14px}.res-box[open] .res-caret{transform:rotate(90deg)}.res-box:not([open]){padding:12px 18px}
+#wkGridTable td{padding:11px 10px}#wkGridTable td.wk-text{font-size:13px}#wkGridTable td.wk-on{font-size:13.5px}#wkGridTable th.wk-h,#wkGridTable th.wk-day{font-size:12px}#wkGridTable th.wk-date{font-size:14px;padding:11px 6px}#wkGridTable tfoot td{background:#f0f3f8;font-weight:800;color:var(--navy);text-align:center;font-size:13px}#wkGridTable tfoot td.lbl{text-align:right}
+#wkGridCard .table-wrap{max-height:70vh}
 </style>
 </head>
 <body>
@@ -146,14 +149,15 @@ textarea{width:100%;border:1px solid #d9dfe9;background:#fff;padding:10px 11px;b
   <div class="card"><div class="kpi-label">Atividades na semana</div><div class="kpi-value" id="pActivities">0</div></div>
  </div>
 
- <div class="card"><div class="card-head"><div><h2>Visão semanal da programação</h2><p class="sub" id="wkGridSub">Atividades distribuídas pelos dias da semana</p></div><div class="week-row"><div class="field"><label>Filtrar técnico</label><select id="wkTechFilter"><option value="">Todos os técnicos</option></select></div></div></div>
+ <div class="card" id="wkGridCard"><div class="card-head"><div><h2 style="font-size:17px">Visão semanal da programação</h2><p class="sub" id="wkGridSub">Atividades distribuídas pelos dias da semana</p></div><div class="week-row"><div class="field"><label>Filtrar técnico</label><select id="wkTechFilter"><option value="">Todos os técnicos</option></select></div></div></div>
   <div class="table-wrap"><table class="wk-table" id="wkGridTable"></table></div>
  </div>
 
- <div class="card wk-section"><div class="card-head"><div><h2>Visão dos recursos</h2><p class="sub">Ocupação semanal de PTA, Tesourinha e Bombeiro. Células em vermelho indicam o mesmo recurso em mais de uma atividade no dia.</p></div><div class="week-row"><div class="field"><label>Filtrar recurso</label><select id="wkResFilter"></select></div></div></div>
+ <details class="card wk-section res-box" id="resDetails"><summary><span class="res-caret">▸</span><h2 style="display:inline;font-size:15px">Visão dos recursos</h2> <span class="small muted" id="resSumLine"></span></summary>
+  <div style="margin-top:14px"><div class="card-head"><p class="sub" style="margin:0">Ocupação semanal de PTA, Tesourinha, Bombeiro e Andaime. Células em vermelho indicam o mesmo recurso em mais de uma atividade no dia.</p><div class="week-row"><div class="field"><label>Filtrar recurso</label><select id="wkResFilter"></select></div></div></div>
   <div class="table-wrap" style="margin-bottom:14px"><table class="wk-table" id="resSummaryTable"></table></div>
-  <div class="table-wrap"><table class="wk-table" id="resGridTable"></table></div>
- </div>
+  <div class="table-wrap"><table class="wk-table" id="resGridTable"></table></div></div>
+ </details>
 
  <div class="card wk-section"><div class="card-head"><div><h2>Atividades da semana</h2><p class="sub">Atualize o status conforme a execução. <span class="pill p-done hidden final-badge" id="finalBadge"></span></p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="openEmailBtn">✉ Enviar e-mail</button><button class="light" id="exportTechMirrorBtn">⇩ Espelho por técnico</button><button class="accent" id="exportScheduleBtn">⇩ Exportar programação para Excel</button></div></div><div class="table-wrap"><table><thead><tr><th>Data</th><th>Ordem</th><th>Tipo</th><th>Atividade</th><th>Local</th><th>Técnico</th><th>Recursos</th><th>HH</th><th>Status</th><th>Ação</th></tr></thead><tbody id="assignmentRows"></tbody></table></div></div>
 </section>
@@ -309,7 +313,8 @@ function renderWeekGrid(){
   let body='';
   list.forEach(a=>{const o=orderById(a.orderId)||{};body+=`<tr><td class="wk-text">${o.fromPlan?`<input class="wk-ord" value="${esc(o.order||'')}" placeholder="nº ordem" title="${esc(o.planRef||'')}" style="${o.order?'':'background:#fff7dc'}" onchange="setAssignOrder('${a.id}',this.value)">`:`<b>${esc(o.order||a.orderText||'—')}</b>`}</td><td class="wk-text">${o.priority===999||o.priority===undefined?'':esc(o.priority)}</td><td class="wk-text">${esc(o.shortText||a.shortText||'')}</td><td class="wk-text">${esc(o.location||'')}</td><td class="wk-text">${esc(techName(a))}</td><td class="wk-text">${resPills(a)}</td>${days.map(d=>d.iso===a.date?`<td class="wk-on">${fmt(a.hh)} HH</td>`:'<td></td>').join('')}</tr>`});
   if(!list.length)body=`<tr><td colspan="${fixed.length+7}" class="empty">Nenhuma atividade programada nesta semana.</td></tr>`;
-  $('wkGridTable').innerHTML=gridHead(days,fixed)+`<tbody>${body}</tbody>`;
+  const foot=list.length?`<tfoot><tr><td class="lbl" colspan="${fixed.length}">HH programado por dia · ${list.length} atividade(s)</td>${days.map(d=>{const v=list.filter(a=>a.date===d.iso).reduce((s,a)=>s+num(a.hh),0);return `<td>${v?fmt(v)+' HH':''}</td>`}).join('')}</tr></tfoot>`:'';
+  $('wkGridTable').innerHTML=gridHead(days,fixed)+`<tbody>${body}</tbody>`+foot;
   renderResourceView(key,days);
 }
 function renderResourceView(key,days){
@@ -320,6 +325,7 @@ function renderResourceView(key,days){
   let sum='';
   shown.forEach(r=>{sum+=`<tr><td class="wk-text"><b>${esc(r)}</b></td>${days.map(d=>{const n=act.filter(a=>a.date===d.iso&&resList(a).includes(r)).length;return n>1?`<td class="wk-warn" title="Conflito: ${n} atividades">${n}</td>`:n===1?`<td class="wk-on">1</td>`:'<td></td>'}).join('')}</tr>`});
   $('resSummaryTable').innerHTML=gridHead(days,['Ocupação'])+`<tbody>${sum}</tbody>`;
+  {const used=RESOURCES.map(r=>[r,act.filter(a=>resList(a).includes(r)).length]).filter(x=>x[1]);const conf=RESOURCES.reduce((c,r)=>c+days.filter(d=>act.filter(a=>a.date===d.iso&&resList(a).includes(r)).length>1).length,0);$('resSumLine').innerHTML=(used.length?used.map(([r,n])=>`${esc(r)} ${n}`).join(' · '):'nenhum recurso na semana')+(conf?` · <b style="color:var(--red)">${conf} conflito(s)</b>`:'');}
   // Detalhe: uma linha por recurso/atividade
   const rows=[];
   act.forEach(a=>resList(a).forEach(r=>{if(!rf||r===rf)rows.push({r,a})}));
@@ -347,6 +353,8 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
 $('adhMetric').addEventListener('change',renderAdherence);
 $('wkTechFilter').addEventListener('change',renderWeekGrid);
 $('wkResFilter').addEventListener('change',renderWeekGrid);
+try{if(localStorage.getItem('ppcm_res_open')==='1')$('resDetails').open=true}catch(e){}
+$('resDetails').addEventListener('toggle',()=>{try{localStorage.setItem('ppcm_res_open',$('resDetails').open?'1':'0')}catch(e){}});
 $('techForm').addEventListener('submit',e=>{e.preventDefault();
  const name=$('techName').value.trim();
  if(db.techs.some(t=>normS(t.name)===normS(name))&&!confirm('Já existe um técnico com esse nome. Cadastrar mesmo assim?'))return;
