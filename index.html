@@ -21,6 +21,9 @@ textarea{width:100%;border:1px solid #d9dfe9;background:#fff;padding:10px 11px;b
 .yr-table th.yr-m{cursor:pointer;min-width:66px}.yr-table td.yr-m{min-width:66px}.yr-table th.yr-m:hover,.yr-table th.yr-w:hover{text-decoration:underline}
 .yr-table td.yr-pend{background:#e8890c;color:#fff}.yr-table td.yr-ok{background:#18865b;color:#fff}.yr-table td.yr-prog{background:#cfdcf3;color:#203764;box-shadow:inset 0 0 0 2px #4775c5}.yr-table td.yr-moved{background:#eef0f3;color:#98a1b0}.yr-table td.clk{cursor:pointer}.yr-table td.clk:hover{filter:brightness(1.12)}
 #cellMenu{position:fixed;z-index:80;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #0003;padding:8px;display:none;min-width:230px}#cellMenu .cm-t{font-size:11px;color:var(--muted);padding:4px 6px 8px;max-width:260px}#cellMenu button{display:block;width:100%;text-align:left;margin:2px 0;padding:8px 10px}
+.tech-box{max-height:340px;padding:0}.tech-box .tgrp{margin:0}.tech-box .tgrp-t{position:sticky;top:0;z-index:1;background:#f0f3f8;padding:7px 10px;margin:0;border-bottom:1px solid var(--line)}.tech-box .checks{display:block;min-height:0}.tech-box label.trow{border:0;border-bottom:1px solid #f0f2f6;border-radius:0;background:transparent;display:grid;grid-template-columns:22px 1fr 150px 92px;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #f0f2f6;font-size:12px;cursor:pointer}.tech-box label.trow:hover{background:#f6f8fc}.tech-box label.trow:has(input:checked){background:#eaf1fc;font-weight:700}.tech-box label.trow input{width:auto;margin:0}.tech-box .trole{color:var(--muted);font-weight:500}.tech-box .thh{text-align:right;font-weight:600;color:var(--navy)}.tech-box .thh.neg{color:var(--red)}.tech-box .thead{display:grid;grid-template-columns:22px 1fr 150px 92px;gap:8px;padding:6px 10px;font-size:10px;font-weight:800;color:#4e5a6c;text-transform:uppercase;letter-spacing:.4px;background:#fff;border-bottom:2px solid var(--line);position:sticky;top:0;z-index:2}.tech-box .tgrp-t{top:28px}
+.wk-ord{width:96px;padding:4px 6px;font-size:11px}
+.yr-table thead tr.cf-row th{top:56px;background:#f7f9fc;padding:4px 4px;height:auto}.yr-table thead tr.cf-row input,.yr-table thead tr.cf-row select{width:100%;min-width:58px;padding:4px 6px;font-size:11px;font-weight:500;border-radius:6px}.yr-table thead tr.cf-row th:nth-child(3) input{min-width:150px}
 </style>
 </head>
 <body>
@@ -127,7 +130,7 @@ textarea{width:100%;border:1px solid #d9dfe9;background:#fff;padding:10px 11px;b
    <div class="field span2"><label>Técnicos responsáveis * (um ou mais)</label>
     <div class="tech-tools"><input id="techSearch" placeholder="Buscar técnico ou função" autocomplete="off"><select id="techGroupFilter" aria-label="Grupo"></select><span class="small muted" id="techSelCount"></span></div>
     <div class="tech-box" id="assignTechs"></div><div class="small muted" id="hhHint"></div></div>
-   <div class="field"><label>Data de execução *</label><input id="assignDate" type="date" required></div>
+   <div class="field hidden" id="assignOrderNoWrap"><label>Nº da ordem SAP (opcional)</label><input id="assignOrderNo" placeholder="Preencha agora ou depois"></div><div class="field"><label>Data de execução *</label><input id="assignDate" type="date" required></div>
    <div class="field"><label>HH total da atividade *</label><input id="assignHH" type="number" min="0.1" step="0.1" required></div>
    <div class="field"><label>Recursos (opcional)</label><div class="checks" id="assignResources"></div></div>
    <div class="field"><label>Categoria</label><select id="assignCat"><option value="">Sem categoria</option><option>SHE</option><option>QUA</option><option>SOB</option></select></div>
@@ -272,7 +275,7 @@ function availableHH(){return db.techs.reduce((s,t)=>s+num(t.hours),0)}
 function doneAssignments(key){return assignmentsFor(key).filter(a=>a.status==='Concluída')}
 function adherence(key,metric='activities'){const arr=assignmentsFor(key).filter(a=>a.status!=='Cancelada');if(metric==='hh'){const total=arr.reduce((s,a)=>s+num(a.hh),0);return total?arr.filter(a=>a.status==='Concluída').reduce((s,a)=>s+num(a.hh),0)/total*100:0}return arr.length?arr.filter(a=>a.status==='Concluída').length/arr.length*100:0}
 function renderDashboard(){const key=activeKey('dash');const aa=assignmentsFor(key);const planned=plannedHH(key),avail=availableHH();$('kBacklog').textContent=backlogOpen().length;$('kAvailable').textContent=fmt(avail);$('kPlanned').textContent=fmt(planned);$('kAdherence').textContent=Math.round(adherence(key))+'%';$('dashWeekLabel').textContent=`${key.replace('-W',' · S')} | ${weekDays(key).start} a ${weekDays(key).end}`;$('dashAvailText').textContent=fmt(avail)+' HH';$('dashPlannedText').textContent=fmt(planned)+' HH';$('availFill').style.width=(avail?100:0)+'%';$('plannedFill').style.width=(avail?Math.min(100,planned/avail*100):0)+'%';$('capacityNote').textContent=planned>avail?`A programação excede a capacidade em ${fmt(planned-avail)} HH.`:`Saldo de capacidade: ${fmt(avail-planned)} HH.`;const open=backlogOpen();const counts=['ZM01','ZM03','ZM04'].map(t=>({t,n:open.filter(b=>b.typeCode===t).length}));$('typeSummary').innerHTML=counts.map(x=>`<div style="margin:17px 0"><div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:7px;font-size:12px">${typePill(x.t)}<b>${x.n}</b></div><div class="progress-track"><div class="progress-fill" style="width:${open.length?x.n/open.length*100:0}%;background:${x.t==='ZM01'?'var(--red)':x.t==='ZM03'?'var(--green)':'var(--blue)'}"></div></div></div>`).join('')||'Sem ordens importadas.';$('dashAssignments').innerHTML=aa.length?aa.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(a=>{const o=orderById(a.orderId);return `<tr><td>${esc(a.date)}</td><td>${esc(o?.order||a.orderText||'—')}</td><td>${typePill(o?.typeCode||'')}</td><td>${esc(o?.shortText||a.shortText||'')}</td><td>${esc(techName(a))}</td><td>${resPills(a)}</td><td>${fmt(a.hh)}</td><td>${statusPill(a.status)}</td></tr>`}).join(''):`<tr><td colspan="8" class="empty">Nenhuma atividade programada para esta semana.</td></tr>`}
-function renderBacklog(){const open=backlogOpen();$('bTotal').textContent=db.backlog.length;$('bCorrective').textContent=db.backlog.filter(b=>b.typeCode==='ZM01').length;$('bPreventive').textContent=db.backlog.filter(b=>b.typeCode==='ZM03').length;$('bPredictive').textContent=db.backlog.filter(b=>b.typeCode==='ZM04').length;const q=$('backlogSearch').value.toLowerCase(),tf=$('typeFilter').value,pf=$('priorityFilter').value;const rows=db.backlog.filter(b=>(!q||[b.order,b.shortText,b.location].join(' ').toLowerCase().includes(q))&&(!tf||b.typeCode===tf)&&(!pf||String(b.priority)===pf)).slice().sort((a,b)=>a.priority-b.priority||String(a.order).localeCompare(String(b.order),'pt-BR',{numeric:true}));$('backlogRows').innerHTML=rows.length?rows.map(b=>{const assigned=!open.some(x=>x.id===b.id);return `<tr><td><b>${esc(b.order)}</b></td><td>${typePill(b.typeCode)}</td><td class="priority">${b.priority===999?'—':esc(b.priority)}</td><td>${esc(b.shortText)}</td><td>${esc(b.location)}</td><td>${fmt(b.duration)}</td><td>${fmt(b.people)}</td><td><b>${fmt(b.hhTotal)}</b>${b.hhTotal===0?'<div class="small" style="color:var(--orange)">Conferir HH</div>':''}</td><td>${assigned?'<span class="pill p-progress">Programada</span>':`<button class="light" onclick="prepareOrder('${b.id}')">Programar</button>`}</td></tr>`}).join(''):`<tr><td colspan="9" class="empty">Nenhuma ordem encontrada. Importe uma planilha para carregar o backlog.</td></tr>`;fillOrderOptions()}
+function renderBacklog(){const open=backlogOpen();$('bTotal').textContent=db.backlog.length;$('bCorrective').textContent=db.backlog.filter(b=>b.typeCode==='ZM01').length;$('bPreventive').textContent=db.backlog.filter(b=>b.typeCode==='ZM03').length;$('bPredictive').textContent=db.backlog.filter(b=>b.typeCode==='ZM04').length;const q=$('backlogSearch').value.toLowerCase(),tf=$('typeFilter').value,pf=$('priorityFilter').value;const rows=db.backlog.filter(b=>(!q||[b.order,b.shortText,b.location].join(' ').toLowerCase().includes(q))&&(!tf||b.typeCode===tf)&&(!pf||String(b.priority)===pf)).slice().sort((a,b)=>a.priority-b.priority||String(a.order).localeCompare(String(b.order),'pt-BR',{numeric:true}));$('backlogRows').innerHTML=rows.length?rows.map(b=>{const assigned=!open.some(x=>x.id===b.id);return `<tr><td><b>${esc(b.order)}</b></td><td>${typePill(b.typeCode)}</td><td class="priority">${b.priority===999?'—':esc(b.priority)}</td><td>${esc(b.shortText)}</td><td>${esc(b.location)}</td><td>${fmt(b.duration)}</td><td>${fmt(b.people)}</td><td><b>${fmt(b.hhTotal)}</b>${b.hhTotal===0?'<div class="small" style="color:var(--orange)">Conferir HH</div>':''}</td><td>${assigned?'<span class="pill p-progress">Programada</span>':`<button class="light" onclick="prepareOrder('${b.id}')">Programar</button>${b.fromPlan?` <button class="danger" onclick="removePlanOrder('${b.id}')" title="Tirar da carteira">✕</button>`:''}`}</td></tr>`}).join(''):`<tr><td colspan="9" class="empty">Nenhuma ordem encontrada. Importe uma planilha para carregar o backlog.</td></tr>`;fillOrderOptions()}
 function techGroups(){return [...new Set(db.techs.map(t=>t.group||'Sem grupo'))]}
 function renderTechs(){
  const key=activeKey('prog');
@@ -286,7 +289,8 @@ function renderTechs(){
 function fillTechOptions(){
  const box=$('assignTechs'),old=new Set([...box.querySelectorAll('input:checked')].map(i=>i.value));
  const groups=techGroups();
- box.innerHTML=db.techs.length?groups.map(g=>`<div class="tgrp" data-g="${esc(g)}"><div class="tgrp-t">${esc(g)} <button type="button" class="chipbtn" data-all="${esc(g)}">marcar / desmarcar visíveis</button></div><div class="checks">${db.techs.filter(t=>(t.group||'Sem grupo')===g).map(t=>`<label class="chk" data-n="${esc(normS(t.name+' '+t.role))}"><input type="checkbox" value="${esc(t.id)}"${old.has(t.id)?' checked':''}> ${esc(t.name)} <span class="muted">· ${esc(t.role)}</span></label>`).join('')}</div></div>`).join(''):'<span class="muted small">Cadastre técnicos na aba Técnicos.</span>';
+ const wkey=activeKey('prog'),usedBy={};assignmentsFor(wkey).filter(a=>a.status!=='Cancelada').forEach(a=>techIdsOf(a).forEach(id=>usedBy[id]=(usedBy[id]||0)+techShare(a)));
+ box.innerHTML=db.techs.length?'<div class="thead"><span></span><span>Técnico</span><span>Função</span><span style="text-align:right">HH livre na semana</span></div>'+groups.map(g=>`<div class="tgrp" data-g="${esc(g)}"><div class="tgrp-t">${esc(g)} <button type="button" class="chipbtn" data-all="${esc(g)}">marcar / desmarcar visíveis</button></div><div class="checks">${db.techs.filter(t=>(t.group||'Sem grupo')===g).map(t=>{const free=num(t.hours)-(usedBy[t.id]||0);return `<label class="chk trow" data-n="${esc(normS(t.name+' '+t.role))}"><input type="checkbox" value="${esc(t.id)}"${old.has(t.id)?' checked':''}><span>${esc(t.name)}</span><span class="trole">${esc(t.role)}</span><span class="thh${free<0?' neg':''}">${fmt(free)} HH</span></label>`}).join('')}</div></div>`).join(''):'<span class="muted small" style="display:block;padding:10px">Cadastre técnicos na aba Técnicos.</span>';
  fillSelect('techGroupFilter','Todos os grupos',groups);
  const f=$('wkTechFilter'),oldF=f.value;f.innerHTML='<option value="">Todos os técnicos</option>'+db.techs.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');if(db.techs.some(t=>t.id===oldF))f.value=oldF;
  applyTechFilter()}
@@ -303,7 +307,7 @@ function renderWeekGrid(){
   const list=assignmentsFor(key).filter(a=>a.status!=='Cancelada'&&(!tf||techIdsOf(a).includes(tf))).slice().sort((a,b)=>a.date.localeCompare(b.date)||String(a.orderText||'').localeCompare(String(b.orderText||''),'pt-BR',{numeric:true}));
   const fixed=['Ordem','Cla','Descrição','Local','Técnico','Recursos'];
   let body='';
-  list.forEach(a=>{const o=orderById(a.orderId)||{};body+=`<tr><td class="wk-text"><b>${esc(o.order||a.orderText||'—')}</b></td><td class="wk-text">${o.priority===999||o.priority===undefined?'':esc(o.priority)}</td><td class="wk-text">${esc(o.shortText||a.shortText||'')}</td><td class="wk-text">${esc(o.location||'')}</td><td class="wk-text">${esc(techName(a))}</td><td class="wk-text">${resPills(a)}</td>${days.map(d=>d.iso===a.date?`<td class="wk-on">${fmt(a.hh)} HH</td>`:'<td></td>').join('')}</tr>`});
+  list.forEach(a=>{const o=orderById(a.orderId)||{};body+=`<tr><td class="wk-text">${o.fromPlan?`<input class="wk-ord" value="${esc(o.order||'')}" placeholder="nº ordem" title="${esc(o.planRef||'')}" style="${o.order?'':'background:#fff7dc'}" onchange="setAssignOrder('${a.id}',this.value)">`:`<b>${esc(o.order||a.orderText||'—')}</b>`}</td><td class="wk-text">${o.priority===999||o.priority===undefined?'':esc(o.priority)}</td><td class="wk-text">${esc(o.shortText||a.shortText||'')}</td><td class="wk-text">${esc(o.location||'')}</td><td class="wk-text">${esc(techName(a))}</td><td class="wk-text">${resPills(a)}</td>${days.map(d=>d.iso===a.date?`<td class="wk-on">${fmt(a.hh)} HH</td>`:'<td></td>').join('')}</tr>`});
   if(!list.length)body=`<tr><td colspan="${fixed.length+7}" class="empty">Nenhuma atividade programada nesta semana.</td></tr>`;
   $('wkGridTable').innerHTML=gridHead(days,fixed)+`<tbody>${body}</tbody>`;
   renderResourceView(key,days);
@@ -359,11 +363,14 @@ $('assignForm').addEventListener('submit',e=>{e.preventDefault();
  if(over.length&&!confirm(`A programação ficará acima da capacidade semanal de: ${over.map(t=>t.name).join(', ')}. Deseja continuar?`))return;
  const clashes=resources.filter(r=>db.assignments.some(a=>a.status!=='Cancelada'&&a.date===date&&resList(a).includes(r)));
  if(clashes.length&&!confirm(`Já existe programação em ${date} usando: ${clashes.join(', ')}. Deseja programar mesmo assim?`))return;
+ if(o.fromPlan)o.order=$('assignOrderNo').value.trim();
  db.assignments.push({id:crypto.randomUUID(),orderId:o.id,orderText:o.order,shortText:o.shortText,techId:techIds[0],techIds,date,hh,resources,category:$('assignCat').value||o.category||'',status:'Programada',planKey:o.planKey||'',note:$('assignNote').value.trim(),createdAt:new Date().toISOString()});
  save();$('assignNote').value='';clearOrder(true);$('assignHH').value='';$('orderSearch').value='';document.querySelectorAll('#assignResources input').forEach(i=>i.checked=false);$('assignCat').value='';renderAll();
  const f=$('orderSearch');if(f.focus)f.focus()});
 function changeStatus(id,status){const a=db.assignments.find(x=>x.id===id);if(a){a.status=status;save();renderAll()}}
-function deleteAssignment(id){if(!confirm('Remover esta atividade da programação?'))return;db.assignments=db.assignments.filter(a=>a.id!==id);save();renderAll()}
+function deleteAssignment(id){if(!confirm('Remover esta atividade da programação?'))return;const a=db.assignments.find(x=>x.id===id);db.assignments=db.assignments.filter(x=>x.id!==id);const o=a&&orderById(a.orderId);if(o&&o.fromPlan&&!db.assignments.some(x=>x.orderId===o.id))db.backlog=db.backlog.filter(b=>b.id!==o.id);save();renderAll()}
+function removePlanOrder(id){const o=orderById(id);if(!o)return;if(db.assignments.some(a=>a.orderId===id&&a.status!=='Cancelada')){alert('Esta ordem já está programada. Remova a atividade na lista "Atividades da semana".');return}if(!confirm(`Tirar da carteira "${o.shortText}"?\nNo mapa, a execução volta a aparecer como prevista/pendente.`))return;db.backlog=db.backlog.filter(b=>b.id!==id);if($('assignOrder').value===id)clearOrder(true);save();renderAll()}
+window.removePlanOrder=removePlanOrder;
 function deleteTech(id){if(db.assignments.some(a=>techIdsOf(a).includes(id))&&!confirm('Este técnico possui atividades programadas. Excluir mesmo assim?'))return;db.techs=db.techs.filter(t=>t.id!==id);save();renderAll()}
 function prepareOrder(id){const b=db.backlog.find(x=>x.id===id);if(!b)return;showPage('programacao');selectOrder(id);window.scrollTo({top:0,behavior:'smooth'})}
 window.changeStatus=changeStatus;window.deleteAssignment=deleteAssignment;window.deleteTech=deleteTech;window.prepareOrder=prepareOrder;
@@ -994,12 +1001,25 @@ function planRow(p,y,t,maxW){
 const STATUS_RANK={'OVERDUE':0,'PENDENTE':0.5,'EM DIA':1,'DISTRIBUÍDO':2,'NÃO RODA':3,'SEM CICLO':4,'POR CONTADOR':5};
 function statusPill2(s){if(s==='PENDENTE')return '<span class="pill" style="background:#fde7c8;color:#9a5a05">PENDENTE</span>';const cls=s==='OVERDUE'?'p-corretiva':s==='EM DIA'?'p-done':s==='DISTRIBUÍDO'?'p-progress':s==='NÃO RODA'?'p-cancel':s==='POR CONTADOR'?'p-cancel':'p-backlog';return `<span class="pill ${cls}">${esc(s)}</span>`}
 function fillSelect(id,first,vals){const el=$(id),old=el.value;el.innerHTML=`<option value="">${first}</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');if(vals.includes(old))el.value=old}
+let colF={};
+const COLF=[['plan','t'],['item','t'],['text','t'],['strat','s'],['cyc','s'],['last','t'],['lord','t'],['next','t'],['status','s'],['start','t'],['hh','s'],['cond','s']];
+function colVal(k,r){const p=r.p;switch(k){case'plan':return p.plan;case'item':return p.item;case'text':return p.text;case'strat':return p.strategy;case'cyc':return p.perCode||'';case'last':return r.li.date?brDate(r.li.date):'';case'lord':return r.li.order||'';case'next':return r.next?brDate(r.next):'';case'status':return r.status;case'start':return distributable(p)&&p.perMonths>=1?(Math.round(p.perMonths)===1?'todo mês':startLabel(p.offset||0)):(p.perMonths>=1?'':'contínuo');case'hh':return hhOf(p)>0?'com':'sem';case'cond':return p.cond||'-'}return ''}
+function colMatch(r){for(const [k,t] of COLF){const v=colF[k];if(!v)continue;const x=colVal(k,r);if(t==='s'){if(String(x)!==v)return false}else if(!normS(x).includes(normS(v)))return false}return true}
+function colFilterRow(){
+  const opts=(k,vals,first)=>`<select data-cf="${k}"><option value="">${first||'Todos'}</option>${vals.map(v=>{const [val,lab]=Array.isArray(v)?v:[v,v];return `<option value="${esc(val)}"${colF[k]===String(val)?' selected':''}>${esc(lab)}</option>`}).join('')}</select>`;
+  const txt=(k,ph)=>`<input data-cf="${k}" value="${esc(colF[k]||'')}" placeholder="${ph||'filtrar'}">`;
+  const strats=[...new Set(db.plans.map(p=>p.strategy).filter(Boolean))].sort(),cycs=[...new Map(db.plans.filter(p=>p.perCode).map(p=>[p.perCode,p.days||1e9])).entries()].sort((a,b)=>a[1]-b[1]).map(e=>e[0]);
+  return `<tr class="cf-row"><th class="c1">${txt('plan','plano')}</th><th class="c2">${txt('item','item')}</th><th>${txt('text','texto')}</th><th>${opts('strat',strats)}</th><th>${opts('cyc',cycs)}</th><th>${txt('last','dd/mm')}</th><th>${txt('lord','ordem')}</th><th>${txt('next','dd/mm/aaaa')}</th><th>${opts('status',['OVERDUE','PENDENTE','EM DIA','DISTRIBUÍDO','NÃO RODA','SEM CICLO','POR CONTADOR'])}</th><th>${txt('start','JAN/27')}</th><th>${opts('hh',[['com','Com HH'],['sem','Sem HH']])}</th><th>${opts('cond',[['R','Rodando'],['P','Parado'],['-','Não definido']])}</th>`;
+}
+function onColFilter(e){const el=e.target.closest&&e.target.closest('[data-cf]');if(!el)return;if(el.tagName==='INPUT'&&e.type==='change')return;colF[el.dataset.cf]=el.value;mapLimit=300;const k=el.dataset.cf,pos=el.selectionStart;renderMap();const n=$('mapTable').querySelector(`[data-cf="${k}"]`);if(n&&n.tagName==='INPUT'){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}}
+function clearColFilters(){colF={};mapLimit=300;renderMap()}
+window.clearColFilters=clearColFilters;
 function mapData(){
   const y=Number($('mapYear').value)||new Date().getFullYear(),t=todayIso(),maxW=isoWeek(`${y}-12-28`).week;
   const execIdx={};db.assignments.forEach(a=>{if(a.status==='Cancelada')return;const k=a.planKey||(orderById(a.orderId)||{}).planKey;if(!k)return;(execIdx[k]=execIdx[k]||[]).push({d:a.date,st:a.status==='Concluída'?'ok':'prog',aid:a.id})});
   const rows=db.plans.map(p=>{const r=planRow(p,y,t,maxW);r.track=planTrack(r,y,t,execIdx);if(r.track.pend&&!['SEM CICLO','POR CONTADOR'].includes(r.status))r.status='PENDENTE';return r});
   const q=$('mapSearch').value.toLowerCase(),fs=$('mapStrat').value,fc=$('mapCenter').value,fst=$('mapStatus').value,fy=$('mapCycle').value;
-  const list=rows.filter(r=>(!q||[r.p.plan,r.p.item,r.p.text,r.p.location,r.p.area,r.li.order].join(' ').toLowerCase().includes(q))&&(!fs||r.p.strategy===fs)&&(!fc||r.p.workCenter===fc||areaCode(r.p)===fc)&&(!fst||r.status===fst)&&(!fy||r.p.perCode===fy))
+  const list=rows.filter(r=>(!q||[r.p.plan,r.p.item,r.p.text,r.p.location,r.p.area,r.li.order].join(' ').toLowerCase().includes(q))&&(!fs||r.p.strategy===fs)&&(!fc||r.p.workCenter===fc||areaCode(r.p)===fc)&&(!fst||r.status===fst)&&(!fy||r.p.perCode===fy)&&colMatch(r))
     .sort((a,b)=>STATUS_RANK[a.status]-STATUS_RANK[b.status]||String(a.next||'9999').localeCompare(String(b.next||'9999'))||String(a.p.plan).localeCompare(String(b.p.plan),'pt-BR',{numeric:true})||String(a.p.item).localeCompare(String(b.p.item),'pt-BR',{numeric:true}));
   return {y,t,maxW,rows,list};
 }
@@ -1055,7 +1075,7 @@ function cellMenu(ev,id,y,m,man){
   el.style.display='block';
   const x=Math.min(ev.clientX,innerWidth-260),yy=Math.min(ev.clientY,innerHeight-el.offsetHeight-10);el.style.left=x+'px';el.style.top=yy+'px';
 }
-function occTargetDate(y,m){const t=todayIso(),cm=`${y}-${String(m).padStart(2,'0')}`;let d=cm<=t.slice(0,7)?t:spreadDate(y,m,0);const dow=new Date(d+'T12:00:00').getDay();if(dow===6)d=addDays(d,2);else if(dow===0)d=addDays(d,1);return d}
+function occTargetDate(y,m){const t=todayIso(),cm=`${y}-${String(m).padStart(2,'0')}`;let d=cm<=t.slice(0,7)?t:(()=>{let x=cm+'-01';while(new Date(x+'T12:00:00').getDay()!==1)x=addDays(x,1);return x})();const dow=new Date(d+'T12:00:00').getDay();if(dow===6)d=addDays(d,2);else if(dow===0)d=addDays(d,1);return d}
 function programPlanOcc(id,y,m){
   closeCellMenu();const p=db.plans.find(x=>x.id===id);if(!p)return;
   const d=occTargetDate(y,m),oid='pl_'+p.id+'_'+y+'_'+m+'_'+Date.now().toString(36);
@@ -1105,8 +1125,9 @@ function renderMap(){
     });
     return `<tr><td class="c1"><b>${esc(r.p.plan)}</b></td><td class="c2">${esc(r.p.item)}</td><td class="tx" title="${esc(r.p.location)}">${esc(r.p.text)}</td><td>${esc(r.p.strategy)}</td><td>${cycleCell(r)}</td><td>${brDateOrDash(r.li.date)}</td><td>${esc(r.li.order||'—')}</td><td>${r.status==='OVERDUE'?`<b style="color:var(--red)">${brDate(r.next)}</b>`:brDateOrDash(r.next)}</td><td>${statusPill2(r.status)}</td><td>${startCell(r,gmax)}</td><td>${hhCell(r)}</td><td>${condCell(r)}</td>${c}</tr>`;
   }).join('');
-  $('mapTable').innerHTML=`<thead>${h1}</tr>${h2}</tr></thead><tbody>${body||`<tr><td colspan="${12+cols.length}" class="empty">${db.plans.length?'Nenhum plano encontrado com esse filtro.':'Importe a planilha de planos (e a IW38) para montar o mapa anual.'}</td></tr>`}</tbody>`;
-  $('mapNote').innerHTML=list.length?`Mostrando ${shown.length} de ${list.length} plano(s).${list.length>shown.length?` <button class="light" onclick="showAllMap()">Mostrar todos</button>`:''}`:'';
+  $('mapTable').innerHTML=`<thead>${h1}</tr>${h2}</tr>${colFilterRow()}${cols.map(c=>`<th class="${c.cls}${c.cur?' cur':''}"></th>`).join('')}</tr></thead><tbody>${body||`<tr><td colspan="${12+cols.length}" class="empty">${db.plans.length?'Nenhum plano encontrado com esse filtro.':'Importe a planilha de planos (e a IW38) para montar o mapa anual.'}</td></tr>`}</tbody>`;
+  const nf=Object.values(colF).filter(Boolean).length;
+  $('mapNote').innerHTML=(nf?`<button class="light" onclick="clearColFilters()">✕ Limpar ${nf} filtro(s) de coluna</button> `:'')+(list.length?`Mostrando ${shown.length} de ${list.length} plano(s).${list.length>shown.length?` <button class="light" onclick="showAllMap()">Mostrar todos</button>`:''}`:'');
 }
 function hhCell(r){
   const p=r.p;if(p.kind==='HS'||!(p.days>0))return '<span class="muted">—</span>';
@@ -1173,6 +1194,7 @@ window.showAllMap=showAllMap;window.openWeekFromMap=openWeekFromMap;
 ['mapYear','mapStrat','mapCycle','mapCenter','mapStatus'].forEach(id=>$(id).addEventListener('change',()=>{mapLimit=300;renderMap()}));
 $('mapView').addEventListener('change',()=>{db.mapView=$('mapView').value==='semana'?'semana':'mes';save();renderMap()});
 $('mapSearch').addEventListener('input',()=>{mapLimit=300;renderMap()});
+$('mapTable').addEventListener('input',onColFilter);$('mapTable').addEventListener('change',onColFilter);
 
 async function readSheets(file){
   const out=[];
@@ -1344,7 +1366,7 @@ function renderOrderResults(){
   const {open,list,tokens}=searchOrders();
   orderShown=list.slice(0,60);
   if(orderActive>=orderShown.length)orderActive=0;
-  $('orderResults').innerHTML=orderShown.length?orderShown.map((b,i)=>`<div class="ord-item${i===orderActive?' act':''}" data-id="${esc(b.id)}"><div class="l1"><b>${hl(b.order,tokens)}</b>${typePill(b.typeCode)}<span class="pill p-backlog">P${b.priority===999?'—':b.priority}</span><span class="muted">${fmt(b.hhTotal)} HH</span></div><div class="l2">${hl(b.shortText,tokens)}</div><div class="l3">${hl(b.location,tokens)}</div></div>`).join(''):`<div class="empty" style="padding:16px">${db.backlog.length?'Nenhuma ordem encontrada. Tente outras palavras ou limpe os filtros.':'Importe o backlog na aba Backlog de ordens.'}</div>`;
+  $('orderResults').innerHTML=orderShown.length?orderShown.map((b,i)=>`<div class="ord-item${i===orderActive?' act':''}" data-id="${esc(b.id)}"><div class="l1"><b>${b.order?hl(b.order,tokens):(b.fromPlan?'<span style="color:var(--orange)">Ordem a preencher</span>':'')}</b>${b.fromPlan?`<span class="pill" style="background:#e7efff;color:#315fae">do mapa · ${esc(b.planRef||'')}</span><button type="button" class="danger" data-del="${esc(b.id)}" style="margin-left:auto;padding:4px 9px;font-size:11px" title="Tirar esta ordem da carteira">✕ Tirar da carteira</button>`:''}${typePill(b.typeCode)}<span class="pill p-backlog">P${b.priority===999?'—':b.priority}</span><span class="muted">${fmt(b.hhTotal)} HH</span></div><div class="l2">${hl(b.shortText,tokens)}</div><div class="l3">${hl(b.location,tokens)}</div></div>`).join(''):`<div class="empty" style="padding:16px">${db.backlog.length?'Nenhuma ordem encontrada. Tente outras palavras ou limpe os filtros.':'Importe o backlog na aba Backlog de ordens.'}</div>`;
   $('orderCount').textContent=db.backlog.length?`${list.length} de ${open.length} ordem(ns) em aberto${list.length>orderShown.length?` · mostrando as ${orderShown.length} primeiras, refine a busca`:''}`:'';
 }
 function fillOrderOptions(){renderOrderResults()}
@@ -1361,11 +1383,13 @@ function selectOrder(id){
   $('assignOrder').value=id;$('assignCat').value=o.category||'';hhTouched=false;
   $('orderSelected').innerHTML=`<div><b>${esc(o.order||(o.fromPlan?'Ordem a preencher':''))}</b>${o.fromPlan?` <span class="small muted">${esc(o.planRef||'')} · nº da ordem fica para preencher na lista de atividades</span>`:''} ${typePill(o.typeCode)} <span class="pill p-backlog">P${o.priority===999?'—':o.priority}</span><div style="margin-top:4px">${esc(o.shortText)}</div><div class="muted small">${esc(o.location)} · ${fmt(o.duration)} h × ${fmt(o.people)} pessoa(s) = ${fmt(o.hhTotal)} HH</div></div><button type="button" class="light" id="changeOrderBtn">Trocar ordem</button>`;
   $('orderSelected').classList.remove('hidden');$('orderPicker').classList.add('hidden');
+  $('assignOrderNoWrap').classList.toggle('hidden',!o.fromPlan);$('assignOrderNo').value=o.fromPlan?(o.order||''):'';
   updateHH();
 }
 function clearOrder(silent){
   $('assignOrder').value='';hhTouched=false;
   $('orderSelected').classList.add('hidden');$('orderPicker').classList.remove('hidden');
+  $('assignOrderNoWrap').classList.add('hidden');$('assignOrderNo').value='';
   if(!silent){const f=$('orderSearch');if(f.focus)f.focus()}
   updateHH();
 }
@@ -1378,7 +1402,7 @@ $('orderTypeChips').addEventListener('click',e=>{
   $('orderTypeChips').querySelectorAll('.chipbtn').forEach(x=>x.classList.toggle('on',x===b));
   orderActive=0;renderOrderResults();
 });
-$('orderResults').addEventListener('click',e=>{const it=e.target.closest&&e.target.closest('.ord-item');if(it)selectOrder(it.dataset.id)});
+$('orderResults').addEventListener('click',e=>{const del=e.target.closest&&e.target.closest('[data-del]');if(del){e.stopPropagation();removePlanOrder(del.dataset.del);return}const it=e.target.closest&&e.target.closest('.ord-item');if(it)selectOrder(it.dataset.id)});
 $('orderSearch').addEventListener('keydown',e=>{
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){
     e.preventDefault();
@@ -1475,8 +1499,9 @@ $('assignTechs').addEventListener('click',e=>{
 });
 $('assignTechs').addEventListener('change',applyTechFilter);
 
+function migratePlanOrders(){let ch=false;db.backlog.forEach(b=>{if(b.fromPlan&&/^PL /.test(String(b.order||''))){b.planRef=b.planRef||String(b.order).replace(/^PL\s*/,'Plano ').replace('/',' / item ');b.order='';ch=true}});db.assignments.forEach(a=>{if(/^PL /.test(String(a.orderText||''))){a.orderText='';ch=true}});if(ch)save()}
 function applySeed(){const S=window.PLAN_SEED;if(!S||db.plans.length||db.seedPlans)return;const seen=new Set();db.plans=S.p.map(a=>{let id='p_'+keyPI(a[0],a[1]);while(seen.has(id))id+='_';seen.add(id);return {id,plan:a[0],item:a[1],strategy:a[2],text:a[3],location:a[4],area:a[5],priority:a[6],lastOrder:a[7],days:a[8],perMonths:a[9],perCode:a[10],perSrc:a[11],kind:a[12],offset:a[13],wk:a[14],workCenter:'',line:'',equip:'',crit:'',lastDate:'',cond:''}});db.itemHH={};for(const k in S.h){const v=S.h[k];db.itemHH[k]={hh:v[0],dur:v[1],num:v[2],order:v[3],date:v[4]}}db.distYear=S.y;db.seedPlans=true;save()}
-function init(){load();applySeed();seedRoster();fillResourceControls();renderJornada();$('currentDate').textContent=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});fillYears();['dash','prog','adh'].forEach(p=>fillWeeks(p+'Year',p+'Week'));const key=activeKey('prog');$('assignDate').value=weekDays(key).start;renderAll()}
+function init(){load();migratePlanOrders();applySeed();seedRoster();fillResourceControls();renderJornada();$('currentDate').textContent=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});fillYears();['dash','prog','adh'].forEach(p=>fillWeeks(p+'Year',p+'Week'));const key=activeKey('prog');$('assignDate').value=weekDays(key).start;renderAll()}
 init();
 </script>
 </body>
